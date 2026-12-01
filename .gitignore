@@ -12,3 +12,8 @@ build/
 
 # mkdocs build output
 site/
+
+# figures drawn by the paper scripts (PDF outputs and their number files)
+/haloemu/campaigns/plots/
+/paper_figs/figs/
+/paper_figs/fr_recovery/figs/

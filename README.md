@@ -124,6 +124,14 @@ Training an emulator needs the simulation catalogues and the measurement
 package used to build the training sets, which are not public; the training
 code is included for reference.
 
+## Paper figures
+
+The scripts that drew the figures of the paper presenting the *f(R)*
+emulators are in `paper_figs/` and `haloemu/campaigns/`; [`paper_figs/README.md`](paper_figs/README.md)
+lists which script draws which figure. They read simulation measurements and
+MCMC chains that are not public, so they are a record of how the figures were
+made rather than something to rerun.
+
 ## Citation
 
 If you use these emulators, please cite the paper describing them
