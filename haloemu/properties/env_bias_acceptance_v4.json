@@ -1,0 +1,305 @@
+{
+  "name": "env_bias_ratio acceptance specification",
+  "version": 4,
+  "frozen": "2026-10-06",
+  "frozen_by": "the user's instruction of 2026-10-06 ('go ahead with v4, add the shared-phase term, test on F5/F6') and their choice of the pooled per-quartile accuracy rule; written by the Claude Fable 5.1 session before any v4 evaluation. F5 and F6 boxes 1 and 6-100 were unread at this point; LCDM 0 boxes 6-100 had been read once under v3",
+  "supersedes": {
+    "file": "env_bias_acceptance_v3.json",
+    "sha256": "429e6aedc005bca5b12e66c4fc8345c018c152f1fb291c6cf9d4ca3beaa18dad",
+    "why": "under v3 both legs passed development and the LCDM independent evidence (LCDM 0 boxes 6-100, read once on 2026-10-06) failed: rms residual 0.015 against a quoted error of 0.0045, because the quoted error lacked the offset of the five shared design phases from the many-phase mean; see analysis/env_bias_ratio_20261005_v1/v3_outcome_and_next_step.md",
+    "changes": [
+      "the emulators carry a shared-phase term S = sum_b m_b m_b^T (m_bj = mean over designs of the per-box influence; diagonal = common-mode fraction x mean SEM^2), estimated from their own design rows with no anchor; I1 and I2 use the predicted variance including it",
+      "I3: absolute accuracy is the rms residual per quartile over the seven required bins, at most 0.02 (E1-E3) and 0.03 (E4), instead of a bound on every cell (the user's choice of 2026-10-06)"
+    ],
+    "unchanged": "every development check D1-D6 and its tolerances (their comparisons share the design phases and exclude the term), the I1 and I2 bounds, the required region, the training designs, the emulators"
+  },
+  "data_contract": "halocat-env-v3-strict-ros60-11bin",
+  "redshift": 0.25,
+  "gravities": {
+    "LCDM": {
+      "anchors": {
+        "0": {
+          "development_iboxes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "independent_iboxes": "6-100 (spent: read under v3)"
+        }
+      }
+    },
+    "fRn1": {
+      "anchors": {
+        "0": {
+          "development_iboxes": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "independent_iboxes": "1, 6-100"
+        },
+        "-1": {
+          "development_iboxes": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "independent_iboxes": "1, 6-100"
+        }
+      },
+      "note": "every anchor of a gravity must pass every check; the fRn1 model is the seed-paired difference emulator composed with the LCDM candidate (models.fRn1)"
+    }
+  },
+  "training_designs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    69,
+    70,
+    71,
+    72
+  ],
+  "training_note": "68 cosmologies; 65-68 were not measured; anchors never enter training, theta scaling, PCA or noise calibration",
+  "targets": "rho_q = mean_boxes(b_q) / mean_boxes(b_allenv), 11 mass bins x 4 quartiles, mass-major index 4*bin + quartile; errors = delta-method covariance of the stored five-bias covariance",
+  "required_mass_bins": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "required_log10M": "[12.5, 13.9)",
+  "required_targets": 28,
+  "reported_only_mass_bins": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "units": "absolute ratio units everywhere; fractional residuals are never used because rho_E1 crosses zero in bin 4",
+  "candidate": {
+    "fixed_before_any_outcome": true,
+    "hyperparameters": {
+      "variant": "mass_pca",
+      "n_restarts": 10,
+      "reconstruction_noise": 1.0,
+      "pca_weighted": true,
+      "mean_truncation_uncertainty": true,
+      "shared_noise": false
+    },
+    "measurement_covariance": "joint within-cosmology covariance of the export (Ycov)",
+    "shared_seed_noise": "not modelled: designs 69-72 have no audited ic_seed (hand-off decision D-R1b) and the training set must include them"
+  },
+  "fallback": {
+    "hyperparameters": {
+      "variant": "regional_pca",
+      "n_restarts": 10,
+      "reconstruction_noise": 1.0,
+      "pca_weighted": true,
+      "mean_truncation_uncertainty": true,
+      "shared_noise": false
+    },
+    "rule": "trained only if the candidate fails a development check; judged by the same checks; nothing after it"
+  },
+  "development": {
+    "protocol": "leave-one-cosmology-out over all 68 designs; each fold refits theta scaling, PCA basis, means and hyperparameters from its own training rows; no warm start; model 1 is scored like every other design and its residuals are also listed separately; no quantity derived from the independent boxes is computed in this stage",
+    "z_definition": "z_ij = (prediction_ij - Y_ij) / sqrt(var_emu_ij + SEM_ij^2), each design with its own SEM",
+    "excess_error_definition": "sqrt(max(mean(r_ij^2 - SEM_ij^2), 0)) over the scored (design, cell) pairs, with r_ij = prediction_ij - Y_ij; removes each design's own noise before judging the emulator",
+    "D1_all_designs_scored": "every valid design cell of the required region receives a prediction",
+    "D2_rms_z_max": 1.4,
+    "D2_rms_z_independent_min": 0.7,
+    "D2_independent_z_definition": "z'_ij = r_ij / sqrt(var_emu_ij + (1 - C_j) SEM_ij^2)",
+    "common_mode_fraction_definition": "C_j = sum_b (mean_i f_ibj)^2 / mean_i sum_b f_ibj^2 over the designs with finite per-box influences f_ibj in cell j, from the noise factors of the design rows the leave-one-out is judged against (no anchor enters); clipped to [0, 0.95]. Independent phases give about 1/N",
+    "D2_tail_fraction_max": 0.15,
+    "D2_note": "per required cell over the 68 designs: rms z at most 1.4, fewer than 15 per cent of the designs with |z| above 2, and rms z' at least 0.7. The lower bound uses z' because the designs share five initial phases: the common pattern is reproduced by the emulator for a held-out design, so only the independent part of the five-box error can appear in a leave-one-out residual",
+    "D2b_pooled_rms_z_range": [
+      0.85,
+      1.2
+    ],
+    "D2b_pooled_tail_fraction_max": 0.07,
+    "D3a_cell_excess_error_max": {
+      "E1_E3": 0.03,
+      "E4": 0.045
+    },
+    "D3b_quartile_excess_error_max": {
+      "E1_E3": 0.02,
+      "E4": 0.03
+    },
+    "D3_note": "decided here. D3b pools the seven required bins of a quartile (476 residuals) and is the accuracy requirement: about one five-box measurement error (rms SEM 0.017-0.033 per cell), 1-3 per cent of b_q. D3a is a per-cell guard at 1.5 times D3b because the per-cell estimate of the excess error from 68 designs is noisy",
+    "D4_information_cells": {
+      "E1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "E2": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "E3": [],
+      "E4": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "D4_rule": "leave-one-out rmse below the design spread (ddof = 1) in the listed cells; E3 and the upper E2 bins vary across the design by about the measurement error, so a near-constant prediction is right there",
+    "D5_sum_rule_max": 0.01,
+    "D5_rule": "|mean_q rho_q - 1| in every bin for every leave-one-out prediction and every anchor prediction",
+    "D6_abs_z_max": 3.0,
+    "D6_cells_allowed_above": 1,
+    "D6_abs_z_hard_max": 4.0,
+    "D6_rule": "per anchor, against its development boxes (shared phases), z = (prediction - mean_dev) / sqrt(var_emu + SEM_dev^2): at most one of the 28 required cells with |z| above 3 and none above 4",
+    "D7_composition": "reported, not gating, and only in the independent stage because the measured b_q of the 100-box anchor contains the independent boxes"
+  },
+  "independent": {
+    "sample": "the anchor's independent boxes (meta['anchors'][k]['independent'])",
+    "read_once": "only after this file is committed, and only for an emulator that passed every development check under this file",
+    "I1_abs_z_max": 3.0,
+    "I1_cells_allowed_above": 1,
+    "I1_abs_z_hard_max": 4.0,
+    "I1_rule": "at most one of the 28 required cells with |z| above 3 and none above 4, z = (prediction - mean_ind) / sqrt(var_emu + var_shared_phase + SEM_ind^2)",
+    "I2_rms_z_max": 1.5,
+    "I2_abs_mean_z_max": 0.5,
+    "I2_rule": "over the 28 required cells; a coherent shared-phase offset fails the mean",
+    "I3_quartile_rms_residual_max": {
+      "E1_E3": 0.02,
+      "E4": 0.03
+    },
+    "I3_rule": "rms over the seven required bins of (prediction - mean_ind), per quartile and per anchor, at most the tolerance; the same form and numbers as the development accuracy check D3b. Chosen by the user on 2026-10-06 knowing the LCDM residuals (0.018, 0.015, 0.015, 0.012 for E1-E4); single cells are judged by I1",
+    "variance": "var_emu is the emulator's latent variance and var_shared_phase the diagonal of S; both come from emulator.predict(theta, return_var=True)"
+  },
+  "honesty": "if a check fails, the failure is recorded and the campaign stops; no threshold is changed and no other evidence set is substituted after the fact",
+  "difference": {
+    "hyperparameters": {
+      "variant": "mass_pca",
+      "n_restarts": 10,
+      "reconstruction_noise": 1.0,
+      "pca_weighted": true,
+      "mean_truncation_uncertainty": true,
+      "shared_noise": false
+    },
+    "definition": "rho_q^fR(theta5) = rho_q^LCDM(theta4) + Delta_q(theta5); Delta trained on the per-design, box-by-box paired difference with the additive sum rule (haloemu/properties/env_bias/difference.py)"
+  },
+  "models": {
+    "note": "the fitted emulators this specification judges; none is refitted. Development is re-evaluated from the saved leave-one-out records",
+    "LCDM": {
+      "gravity": "LCDM",
+      "role": "candidate",
+      "fitted_in": "analysis/env_bias_ratio_20261005_v1/R1_lcdm_candidate",
+      "emulator_sha256": "7ec75d1ad8e4f1631a26bbd1bb66b7e0311a541cd604cb31f9ed4bf546e4a1c3",
+      "loo_record_sha256": "8a92a6978ab2193248eb812292089f065fcb1bd19f68cf6cc9dfd731aa3676f5"
+    },
+    "LCDM_fallback": {
+      "gravity": "LCDM",
+      "role": "fallback",
+      "fitted_in": "analysis/env_bias_ratio_20261005_v1/R1_lcdm_fallback",
+      "emulator_sha256": "21d3de1f5a99dfa7573eb2e8415ac6071f91d39789d02f7c7b9f15153db98c99",
+      "loo_record_sha256": "bdc69b563353227135871c0fac8e0e8989e8051c62ee98801ed301a783fd7973"
+    },
+    "fRn1": {
+      "gravity": "fRn1",
+      "role": "difference",
+      "fitted_in": "analysis/env_bias_ratio_20261005_v1/R3_frn1_difference",
+      "emulator_sha256": "39aa5f6e36a1e5abd300a2740c53386521be6dadae548e4889966d86116afcaa",
+      "loo_record_sha256": "691606625ed48eace0ee26dbcc9f8c30aef1ae5f802953db1c42bdb5dec0d4b8"
+    }
+  },
+  "shared_phase": {
+    "definition": "S = sum_b m_b m_b^T with m_bj = mean_i f_ibj, f_ibj the influence of box b on target j of design i (centred per design, sum_b f^2 = SEM^2); diag(S)_j = C_j x mean_i SEM_ij^2",
+    "source": "the design rows of the gravity the emulator predicts: LCDM rows for the LCDM emulator, fRn1 rows for the composed fRn1 emulator (it reproduces their five-phase means); no anchor enters",
+    "use": "added to the predicted variance (diagonal) and covariance (S); omitted in comparisons with boxes that share the design phases (leave-one-out on the design, the anchors' development boxes)",
+    "code": "haloemu/properties/env_bias/shared_phase.py"
+  },
+  "spent_samples": {
+    "LCDM": "LCDM 0 boxes 6-100 were read once under v3 on 2026-10-06, before the shared-phase term existed. Under v4 the same statistics are recomputed with the term (--stage spent) and recorded as calibrated after the read; this is NOT independent evidence and is not a condition of any release decision in this file"
+  },
+  "independent_test": {
+    "sample": "F5 and F6 boxes 1 and 6-100 (meta['anchors'][k]['independent'] of the fRn1 export), unread until this file is committed",
+    "what_it_tests": "the composed fRn1 prediction rho^LCDM(theta4) + Delta(theta5) with its shared-phase term",
+    "known_limitation": "boxes 6-100 of F5 and F6 share their initial phases, box by box, with LCDM 0 boxes 6-100, and the composed prediction contains the LCDM emulator: the offset of the five design phases is the same single realisation that the LCDM read showed. The test is therefore not statistically independent of that read; it adds the f(R) difference part and is pre-registered"
+  },
+  "protocol_v4": [
+    "1. LCDM candidate: the shared-phase term is attached; development re-evaluated under v4 from its saved leave-one-out record (no refit); the spent-sample recheck is recorded (not evidence).",
+    "2. fRn1 difference emulator composed with the LCDM candidate: the shared-phase term of the fRn1 design rows is attached; development re-evaluated under v4 from its saved composed leave-one-out record (no refit).",
+    "3. If step 2 passes: the independent evidence on F5 and F6 boxes 1 and 6-100, read once. Both anchors must pass I1, I2 and I3.",
+    "4. Nothing is registered or merged by these steps; release needs the user's separate go."
+  ]
+}

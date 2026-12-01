@@ -1,0 +1,83 @@
+site_name: haloemu
+site_description: >-
+  Gaussian-process emulators of halo and matter statistics for LCDM and
+  Hu-Sawicki f(R) gravity, trained on the DEGRACE-pilot simulations.
+site_author: Cheng-Zong Ruan
+repo_url: https://github.com/chzruan/haloemu
+docs_dir: docs
+use_directory_urls: true
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - content.code.copy
+    - content.code.annotate
+    - search.highlight
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.details
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Concepts:
+      - The registry: concepts/registry.md
+      - Representations: concepts/representations.md
+      - Suite design: concepts/design.md
+  - Properties:
+      - Overview: properties/index.md
+      - HMF — n(>M): properties/hmf.md
+      - Matter clustering — pk_mm, xi_mm: properties/matter-clustering.md
+      - Halo bias — b_cum, b_diff: properties/bias.md
+      - Halo clustering — r_ab: properties/halo-clustering.md
+      - Environment bias — env_bias_ratio: properties/environment-bias.md
+      - Density-threshold emulators — b_nbar_pt, xi_hh_nbar_pt: properties/pt-backbone.md
+      - Density-threshold pairwise velocities — vel_nbar_pt_<moment>: properties/pt-velocity.md
+  - f(R) gravity: frn1.md
+  - Guides:
+      - Predicting: guides/predicting.md
+      - Ratio HMF emulators: hmf-ratio-release.md
+      - Strict HMF defaults: hmf-clean-retrain.md
+      - Accuracy & acceptance tests: guides/accuracy.md
+      - Caveats: guides/caveats.md
+  - Reference:
+      - Registered emulators: reference/artifacts.md

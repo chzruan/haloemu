@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "haloemu"
+version = "0.3.0"
+description = "Gaussian-process emulators of halo and matter statistics (halo mass function, halo bias, matter and halo correlation functions, pairwise velocity moments) for LCDM and Hu-Sawicki f(R) gravity, trained on the DEGRACE-pilot simulations."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cheng-Zong Ruan" }]
+requires-python = ">=3.10"
+dependencies = [
+    # the trained emulators are pickled with numpy >= 2 (numpy._core)
+    "numpy>=2",
+    "scipy",
+    "h5py",
+    "matplotlib",
+    "jax",
+    "tinygp",
+    "scikit-learn",
+    "colossus",
+    # the runtime perturbation-theory tables of the density-threshold emulators
+    "velocileptors>=3.1",
+    "pyfftw",
+    "camb",
+    # the P(k) -> xi(r) transform of the seed correction of xi_mm at z = 0
+    "mcfit",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+docs = ["mkdocs", "mkdocs-material"]
+
+[project.urls]
+Homepage = "https://github.com/chzruan/haloemu"
+
+[project.scripts]
+haloemu = "haloemu.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["haloemu*"]
+# the training and campaign scripts stay in the development repository
+exclude = ["haloemu.campaigns*"]
+
+[tool.setuptools.package-data]
+# the trained emulator files are not part of the package: `haloemu download` fetches them
+haloemu = ["manifest.json", "properties/*.json", "suites/data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["haloemu/tests"]
+markers = ["slow: a test that runs a 30-60 s prediction (the pt emulators' runtime tables); skipped unless its environment variable is set"]

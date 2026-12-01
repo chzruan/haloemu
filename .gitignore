@@ -1,0 +1,14 @@
+# the trained emulator files: downloaded with `haloemu download`, published as a release archive
+/haloemu/artifacts/
+# the release archive built from them
+/dist/
+
+__pycache__/
+*.egg-info/
+build/
+.pytest_cache/
+.ipynb_checkpoints/
+.cache/
+
+# mkdocs build output
+site/
