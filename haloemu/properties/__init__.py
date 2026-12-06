@@ -154,6 +154,13 @@ PROPERTY_MODULES = {
                         "VelMassBinC22Property"),
     "vel_massbin_c04": ("haloemu.properties.vel_massbin",
                         "VelMassBinC04Property"),
+    # the halo velocity dispersion (USER REQUEST 2026-12-06; LCDM and fRn1,
+    # z = 0.25): median and scatter within a 0.1-dex mass bin of the 1-D
+    # dispersion of a halo's bound particles, against log10 Mtot (12.4 to
+    # 15.0, on request 11.95 to 15.45) and cosmology; version 3 of
+    # analysis/halo_dispersion_emulator_20261206_v1
+    "halo_dispersion": ("haloemu.properties.halo_dispersion.plugin",
+                        "HaloDispersionProperty"),
     # high-mass HMF extrapolation campaign (2026-09, doc/hmf_extrapolation_
     # spec.md): sigma-table library first; the serving recipe registers
     # after the anchored-ratio fits pass validation

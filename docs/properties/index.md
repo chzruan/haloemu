@@ -12,6 +12,7 @@ for a single θ (leading axis 1); pass a stack of θ for batched output.
 | [`xi_mm`](matter-clustering.md) | trained | `(1, 113)` ξ(*r*), **signed** | *r* in Mpc/*h* |
 | [`r_ab`](halo-clustering.md) | trained | `(1, 30, 30)` cross-correlation coefficient matrix | threshold pairs |
 | [`env_bias_ratio`](environment-bias.md) | trained | `(1, 44)` rho_q = b_q / b_allenv, four environment quartiles per mass bin; variance includes the shared-phase term | index 4 x mass bin + quartile; `MASS_EDGES` |
+| [`halo_dispersion`](halo-dispersion.md) | trained (since 2026-12-06; LCDM and fRn1) | dict: `sigma_1d` and `sigma_3d` (median velocity dispersion of a halo's bound particles, km/s), `x`, `scatter` (of ln σ within a 0.1-dex mass bin), `x_err`, `scatter_err`, `v_ref`, `log10m`, `continued`, `extrapolated`, each `(cosmologies, masses)`; `log10m=[...]` for chosen masses, `extrapolate="low"`, `"high"` or `"both"` for 11.95 to 15.45; `predict_mass` gives one quantity | log₁₀ *M*tot, 26 bin centres 12.45 ... 14.95 (trained range 12.4 to 15.0) |
 | [`b_nbar`](pt-backbone.md#the-plain-labels) | recipe (the plain label of `b_nbar_pt`, since 2026-11-12) | the dictionary of `b_nbar_pt` with `validity["plain_label"]` | `lg_nbar` |
 | [`xi_hh_nbar`](pt-backbone.md#the-plain-labels) | recipe (the plain label of `xi_hh_nbar_pt`, since 2026-11-12) | the dictionary of `xi_hh_nbar_pt` with `validity["plain_label"]` | `lg_nbar` pairs, *r* |
 | [`xi_hh_massbin`](pt-backbone.md#mass-bins-xi_hh_massbin) | recipe (the threshold-to-bin conversion of `xi_hh_nbar_pt` with `hmf`, since 2026-11-13) | dict: `xi_hh` `(n_bin, n_bin, n_r)` in mass bins of ascending mass, `bin_edges`, `r`, `n_bin`, `b_bin`, `status`, `enlargement`, `validity` | mass-bin pairs, *r*; default edges 0.1 dex over [12.8, 14.1] |
@@ -26,8 +27,8 @@ for a single θ (leading axis 1); pass a stack of θ for batched output.
   **z = 0.25**.
 - The **matter sector** (`hmf`, `pk_mm`, `xi_mm`) is additionally registered at
   **z = 0.00**.
-- `r_ab`, the bias emulators and the PT threshold emulators are **not**
-  registered at z = 0.
+- `r_ab`, the bias emulators, the PT threshold emulators and `halo_dispersion`
+  are **not** registered at z = 0.
 - **Removed on 2026-11-12** (the git tag `v0.2.0` has them): `xi_hh`, the
   density-threshold chain that `xi_hh_nbar` and `b_nbar` named until then
   (the two labels now serve the PT emulators), `xi_hh_smallr`,

@@ -152,8 +152,10 @@ def _predict(args) -> int:
                 "CLI arbitrary-mass prediction expects one theta vector and "
                 "one output value per requested mass")
         art = reg.load(args.property, args.gravity, args.redshift)
-        branch = ("bounded strict support" if art.meta.get("default_cleaning") == "strict"
-                  else "clamped" if args.no_extrapolate else "guarded high-mass continuation")
+        # an emulator may state its own mass support (halo_dispersion: the trained masses only from this command)
+        branch = art.meta.get("mass_branch_label") or (
+            "bounded strict support" if art.meta.get("default_cleaning") == "strict"
+            else "clamped" if args.no_extrapolate else "guarded high-mass continuation")
         print(f"# {args.property} {args.gravity} z~{args.redshift:g} "
               f"theta={theta} ({branch})")
         print("# log10M  value")

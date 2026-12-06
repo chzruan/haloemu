@@ -750,6 +750,178 @@
       "meta_sha256": "dea5a94aa3a48d01c6256e12331a0c3557f1632e7f2513b37239672594ea01a6"
     },
     {
+      "key": "halo_dispersion/LCDM/z0.25",
+      "property": "halo_dispersion",
+      "gravity": "LCDM",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.3.0",
+      "depends": [
+        {
+          "external": "halocat BDM catalogues at z = 0.25 (columns Mtot, Vrms), models 1-64 and 68-72, boxes 1-5 pooled, reduced to per-bin percentiles by measure.py of the record",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/LCDM/z0.25/source/design_LCDM.npz",
+          "sha256": "eee0b3c9965db00860aee30d1c8f37f201659eadcb24b3d5528f431bdca6d8ac"
+        },
+        {
+          "external": "the record analysis/halo_dispersion_emulator_20261206_v1 (version 3, commit 0729315a): the fitted processes of data/halo_dispersion_emulator.pkl, wrapped without a new fit",
+          "dep_kind": "train-time",
+          "sha256": "ada67df87b692f7bb5ce7b6e637c5728b7e76f44f524e5b630ffd93ef7157d23"
+        },
+        {
+          "external": "rms error of the continuation rules (the record's cut test, mass_extrapolation.py test)",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/LCDM/z0.25/source/continuation_errors.npz",
+          "sha256": "64c23476e5fb3a0488dbdf1e878ad7ed2408b94c5e32f39ba05bf2119a07d501"
+        },
+        {
+          "external": "predictions of the record's own class at the fiducials and three training cosmologies",
+          "role": "acceptance reference",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/LCDM/z0.25/source/reference.npz",
+          "sha256": "22b35109a1e6b2f87556fa9c24553e15c2bd2a430a65b0737b6f01ad2f94ddc7"
+        }
+      ],
+      "accuracy": {
+        "loo_median_rms_frac_below_14.6": 0.0004469226471823944,
+        "loo_scatter_rms_frac_below_14.6": 0.007591725132519581,
+        "loo_median_rms_frac_by_mass_range": {
+          "12.4-13": 0.00030747750077271633,
+          "13-14": 0.00022348260183520786,
+          "14-14.6": 0.0007447121974629374,
+          "14.6-15": 0.0029491646519561377
+        },
+        "loo_scatter_rms_frac_by_mass_range": {
+          "12.4-13": 0.0022655383740999764,
+          "13-14": 0.004333443283880377,
+          "14-14.6": 0.013224794258241164,
+          "14.6-15": 0.054229869589964785
+        },
+        "loo_what": "leave-one-cosmology-out with the hyperparameters of the full fit, 60 interior cosmologies of 69 (within 2.5 standard deviations of the centre of the design); errors of the LCDM values as differences of logarithms",
+        "fiducial_LCDM_median_max_abs_frac": 0.0025233212952779915,
+        "fiducial_LCDM_median_max_abs_frac_below_14.6": 0.0008878228961485268,
+        "fiducial_LCDM_scatter_max_abs_frac": 0.03875488192986731,
+        "fiducial_LCDM_scatter_max_abs_frac_below_14.6": 0.007859940319938419,
+        "fiducial_what": "emulator over the measurement of boxes 6-25 of the fiducial suite, largest absolute difference over the 26 mass bins; a validation set, not a blind test",
+        "mass_ranges": [
+          [
+            12.4,
+            13.0
+          ],
+          [
+            13.0,
+            14.0
+          ],
+          [
+            14.0,
+            14.6
+          ],
+          [
+            14.6,
+            15.0
+          ]
+        ],
+        "record": "analysis/halo_dispersion_emulator_20261206_v1/README.md"
+      },
+      "path": "artifacts/halo_dispersion/LCDM/z0.25/emulator.pkl",
+      "sha256": "5086c42c51ff4d0b2af3baf3297ccf7003cad9fd8f70cfbd3c5d8479a0ee6c42",
+      "artifact_class": "haloemu.properties.halo_dispersion.model.HaloDispersionEmulator",
+      "meta_path": "artifacts/halo_dispersion/LCDM/z0.25/meta.json",
+      "meta_sha256": "ff20442ccd80cb54d1598596782d0972ce0fa9e285d5f26d87ad1b00748d672c"
+    },
+    {
+      "key": "halo_dispersion/fRn1/z0.25",
+      "property": "halo_dispersion",
+      "gravity": "fRn1",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.3.0",
+      "depends": [
+        {
+          "external": "halocat BDM catalogues at z = 0.25 (columns Mtot, Vrms), models 1-64 and 68-72, boxes 1-5 pooled, reduced to per-bin percentiles by measure.py of the record",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/fRn1/z0.25/source/design_fRn1.npz",
+          "sha256": "15a015d442b66db0f61133014edd85d4fd1cb3e29a97379a7e03d68d1b35be0d"
+        },
+        {
+          "external": "the record analysis/halo_dispersion_emulator_20261206_v1 (version 3, commit 0729315a): the fitted processes of data/halo_dispersion_emulator.pkl, wrapped without a new fit",
+          "dep_kind": "train-time",
+          "sha256": "ada67df87b692f7bb5ce7b6e637c5728b7e76f44f524e5b630ffd93ef7157d23"
+        },
+        {
+          "external": "rms error of the continuation rules (the record's cut test, mass_extrapolation.py test)",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/fRn1/z0.25/source/continuation_errors.npz",
+          "sha256": "361f2783aa829ffb6c7315372040b56da2c15e2aee29ff0325243739db07b5ad"
+        },
+        {
+          "external": "predictions of the record's own class at the fiducials and three training cosmologies",
+          "role": "acceptance reference",
+          "dep_kind": "train-time",
+          "path": "artifacts/halo_dispersion/fRn1/z0.25/source/reference.npz",
+          "sha256": "39dfc7747fcd2882192a1938ede6dad5a74e37642e83132e898311a3f4ef6cad"
+        },
+        {
+          "property": "halo_dispersion",
+          "gravity": "LCDM",
+          "redshift": 0.25,
+          "dep_kind": "predict-time",
+          "note": "the fRn1 entry holds the ratio to LCDM and multiplies the released LCDM entry, read through the registry at prediction time",
+          "pinned_sha256": "5086c42c51ff4d0b2af3baf3297ccf7003cad9fd8f70cfbd3c5d8479a0ee6c42"
+        }
+      ],
+      "accuracy": {
+        "loo_median_rms_frac_below_14.6": 0.0011965374230761459,
+        "loo_scatter_rms_frac_below_14.6": 0.011971155972347167,
+        "loo_median_rms_frac_by_mass_range": {
+          "12.4-13": 0.0008455675495567283,
+          "13-14": 0.000957044307761811,
+          "14-14.6": 0.0017343680285483633,
+          "14.6-15": 0.003743743804727015
+        },
+        "loo_scatter_rms_frac_by_mass_range": {
+          "12.4-13": 0.00821788264816001,
+          "13-14": 0.008938954986487484,
+          "14-14.6": 0.018020996657120647,
+          "14.6-15": 0.05009606429710854
+        },
+        "loo_what": "leave-one-cosmology-out with the hyperparameters of the full fit, 57 interior cosmologies of 69 (within 2.5 standard deviations of the centre of the design); errors of the fRn1 values as differences of logarithms; both the LCDM emulator and the ratio are left out",
+        "fiducial_F5_median_max_abs_frac": 0.0034799023858866907,
+        "fiducial_F5_median_max_abs_frac_below_14.6": 0.0018953112109115766,
+        "fiducial_F5_scatter_max_abs_frac": 0.04749351934060675,
+        "fiducial_F5_scatter_max_abs_frac_below_14.6": 0.024213716240481964,
+        "fiducial_F6_median_max_abs_frac": 0.0031004681643393983,
+        "fiducial_F6_median_max_abs_frac_below_14.6": 0.0010890134724254041,
+        "fiducial_F6_scatter_max_abs_frac": 0.05019402908350101,
+        "fiducial_F6_scatter_max_abs_frac_below_14.6": 0.01046864125953395,
+        "fiducial_what": "emulator over the measurement of boxes 6-25 of the fiducial suite, largest absolute difference over the 26 mass bins; a validation set, not a blind test",
+        "mass_ranges": [
+          [
+            12.4,
+            13.0
+          ],
+          [
+            13.0,
+            14.0
+          ],
+          [
+            14.0,
+            14.6
+          ],
+          [
+            14.6,
+            15.0
+          ]
+        ],
+        "record": "analysis/halo_dispersion_emulator_20261206_v1/README.md"
+      },
+      "path": "artifacts/halo_dispersion/fRn1/z0.25/emulator.pkl",
+      "sha256": "2712aea171f03043729f51bd9d604fabcad35d56b21e06e8787ed668e56842d0",
+      "artifact_class": "haloemu.properties.halo_dispersion.model.HaloDispersionEmulator",
+      "meta_path": "artifacts/halo_dispersion/fRn1/z0.25/meta.json",
+      "meta_sha256": "53619b1529d5ec045ceed9e0de646fda943d147d295a91a874db75a8cb358993"
+    },
+    {
       "key": "hmf/LCDM/z0.00",
       "property": "hmf",
       "gravity": "LCDM",

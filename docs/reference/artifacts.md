@@ -2,7 +2,7 @@
 
 Generated from `haloemu/manifest.json` — the live source of truth. Regenerate with `haloemu list` or `reg.list()`.
 
-**50 registered entries (trained emulators + derived recipes)**: 28 since the removal of the old xi_hh and velocity emulators on 2026-11-12 (the git tag `v0.2.0` lists the 74 entries before it), the four recipe entries of the plain labels `b_nbar` and `xi_hh_nbar` added the same day, the two of `xi_hh_massbin` (2026-11-13), the six density-threshold velocity emulators `vel_nbar_pt_<moment>` (2026-11-17) the two of the table emulator `tabemu_pt` (2026-11-19), the six recipe entries of `vel_massbin_<moment>` (2026-11-20) and the two of `vel_nbar_pt_m10_mixed37` (2026-11-23, when the two entries of `vel_nbar_pt_m10` were replaced by the emulator on 59 radial shells). Columns: key, kind, emulator class (or `recipe`), and a representative accuracy metric.
+**50 registered entries (trained emulators + derived recipes)**: 28 since the removal of the old xi_hh and velocity emulators on 2026-11-12 (the git tag `v0.2.0` lists the 74 entries before it), the four recipe entries of the plain labels `b_nbar` and `xi_hh_nbar` added the same day, the two of `xi_hh_massbin` (2026-11-13), the six density-threshold velocity emulators `vel_nbar_pt_<moment>` (2026-11-17) the two of the table emulator `tabemu_pt` (2026-11-19), the six recipe entries of `vel_massbin_<moment>` (2026-11-20) and the two of `vel_nbar_pt_m10_mixed37` (2026-11-23, when the two entries of `vel_nbar_pt_m10` were replaced by the emulator on 59 radial shells). The two entries of `halo_dispersion` were added on 2026-12-06. This table was not brought up to date for the entries added between 2026-11-23 and that day (the later velocity emulators and their mass-bin recipes): `haloemu list` gives them all. Columns: key, kind, emulator class (or `recipe`), and a representative accuracy metric.
 
 | Key | Kind | Class | Accuracy (sample) |
 |---|---|---|---|
@@ -16,6 +16,8 @@ Generated from `haloemu/manifest.json` — the live source of truth. Regenerate 
 | `b_nbar_pt/fRn1/z0.25` | trained | `BNbarPTEmulator` | see [PT-backbone threshold emulators](../properties/pt-backbone.md) |
 | `env_bias_ratio/LCDM/z0.25` | trained | `EnvironmentBiasArtifact` | recheck_rms_residual=0.01504; recheck_rms_z=1.311 |
 | `env_bias_ratio/fRn1/z0.25` | trained | `EnvironmentCompositionArtifact` | F6_independent_rms_residual=0.01644; F5_independent_rms_residual=0.02197 |
+| `halo_dispersion/LCDM/z0.25` | trained | `HaloDispersionEmulator` | loo_median_rms_frac_below_14.6=0.045%; loo_scatter_rms_frac_below_14.6=0.759%; see [Halo velocity dispersion](../properties/halo-dispersion.md) |
+| `halo_dispersion/fRn1/z0.25` | trained | `HaloDispersionEmulator` | loo_median_rms_frac_below_14.6=0.120%; loo_scatter_rms_frac_below_14.6=1.197%; see [Halo velocity dispersion](../properties/halo-dispersion.md) |
 | `hmf/LCDM/z0.00` | trained | `HMFStrictRouter` | status=user_directed_adoption; absolute_criterion=None |
 | `hmf/LCDM/z0.25` | trained | `HMFRatioRouter` | absolute_criterion=None; held_out_all64_rms_percent=0.5485 |
 | `hmf/fRn1/z0.00` | trained | `HMFStrictRouter` | status=user_directed_adoption; absolute_criterion=None |

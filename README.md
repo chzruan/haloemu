@@ -17,6 +17,7 @@ predictions take well under a second.
 | `b_cum`, `b_diff` | halo bias above a mass threshold, *b*(>*M*), and in mass bins, *b*(*M*) | `LCDM`, `fRn1` | 0.25 |
 | `r_ab` | cross-correlation coefficient of pairs of mass-threshold samples | `LCDM`, `fRn1` | 0.25 |
 | `env_bias_ratio` | bias of haloes in each environment quartile relative to all haloes of the same mass | `LCDM`, `fRn1` | 0.25 |
+| `halo_dispersion` | internal velocity dispersion of haloes: its median and halo-to-halo scatter against halo mass | `LCDM`, `fRn1` | 0.25 |
 | `b_nbar_pt` (also `b_nbar`) | linear bias of 28 halo samples selected by number density | `LCDM`, `fRn1` | 0.25 |
 | `xi_hh_nbar_pt` (also `xi_hh_nbar`) | halo correlation function of the pairs of those samples | `LCDM`, `fRn1` | 0.25 |
 | `xi_hh_massbin` | halo correlation function in mass bins (converted from the above) | `LCDM`, `fRn1` | 0.25 |
@@ -58,7 +59,7 @@ Predictions outside this range are extrapolations.
 git clone https://github.com/chzruan/haloemu.git
 cd haloemu
 pip install -e .
-haloemu download        # the trained emulator files: one archive of 337 MB
+haloemu download        # the trained emulator files: one archive of 342 MB
 ```
 
 The trained emulator files are not kept in the git repository. `haloemu

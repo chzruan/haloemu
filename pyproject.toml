@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "haloemu"
-version = "0.3.0"
+version = "0.4.0"
 description = "Gaussian-process emulators of halo and matter statistics (halo mass function, halo bias, matter and halo correlation functions, pairwise velocity moments) for LCDM and Hu-Sawicki f(R) gravity, trained on the DEGRACE-pilot simulations."
 readme = "README.md"
 license = "MIT"

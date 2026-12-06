@@ -70,6 +70,7 @@ nav:
       - Halo bias — b_cum, b_diff: properties/bias.md
       - Halo clustering — r_ab: properties/halo-clustering.md
       - Environment bias — env_bias_ratio: properties/environment-bias.md
+      - Halo velocity dispersion — halo_dispersion: properties/halo-dispersion.md
       - Density-threshold emulators — b_nbar_pt, xi_hh_nbar_pt: properties/pt-backbone.md
       - Density-threshold pairwise velocities — vel_nbar_pt_<moment>: properties/pt-velocity.md
   - f(R) gravity: frn1.md
