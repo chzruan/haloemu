@@ -43,7 +43,7 @@ property cannot be trained; `haloemu train b_diff` tells you so.
 - **Kernel/mean**: `expsquared` / `constant` is optimal across the suite — a
   full kernel × mean × n_components × n_restarts ablation
   (`ablation_sweep.py`) confirmed `matern` is worse-to-catastrophic and a linear
-  mean helps no released emulator.
+  mean helps no released emulator. Note of 2026-12-06: the Matern kernels of those comparisons were built on the sum-of-absolute-differences distance, which is not a valid covariance in several dimensions; on the ordinary distance (the form since 2026-12-06) a Matern-5/2 kernel is about as good as `expsquared` and no better: `analysis/gp_kernel_distance_check_20261206_v1`.
 - **n_restarts = 10** suite-wide. This is not mere hygiene: the *f(R)* `hmf`
   boost was acutely under-converged at the old `n_restarts = 3` (the so-called
   "screened-tail weakness"); raising restarts fixed it with zero new

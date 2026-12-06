@@ -162,7 +162,8 @@ class HMFProperty(TrainedProperty):
         # structure, not noise. Gated by improve_hmf_gate.py: interior LOO
         # 0.653%->0.493% RMS, 5-box fiducial OOS 0.463%->0.252%; k>=6
         # plateaus (~0.489%), matern52 is catastrophic (9.8%) on this
-        # smooth log target.
+        # smooth log target. (2026-12-06: that matern52 was on the L1
+        # distance, not a valid covariance; see haloemu/core/gp.py.)
         #
         # n_restarts 3->10 (audit 2026-06-16, restarts_sweep.py): the fRn1
         # hmf BOOST branch (below, via build_boost_emulator) is acutely

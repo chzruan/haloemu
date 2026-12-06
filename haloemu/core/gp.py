@@ -7,7 +7,20 @@ cosmology parameters θ.
 Model
 -----
 - **Kernel** (``kernel=``): ARD ``amp**2 * K`` with per-dimension length scales
-  ``ell``; ``K`` ∈ {Matérn-5/2, Matérn-3/2, squared-exponential}.
+  ``ell``; ``K`` ∈ {Matérn-5/2, Matérn-3/2, squared-exponential}, all on the
+  ordinary (Euclidean) distance of the scaled inputs.
+
+  Until 2026-12-06 the two Matérn kernels were built with tinygp's default
+  distance, the sum of absolute differences (L1). A Matérn function of that
+  distance is not a valid covariance in more than one dimension: fits stayed
+  valid only through short length scales and a large fitted jitter, and were
+  several times less accurate (``analysis/gp_kernel_distance_check_20261206_v1``).
+  No released emulator used them. The old form remains available as
+  ``"matern52_l1"`` / ``"matern32_l1"`` only so that objects saved before that
+  date keep giving the numbers they gave: a saved ``GPRegressor`` without the
+  marker ``_kernel_build`` and with a Matérn kernel is loaded as its ``_l1``
+  form (:meth:`GPRegressor.__setstate__`). Do not use the ``_l1`` forms for
+  new fits.
 - **Mean** (``mean=``): a constant, or an affine (``linear``) function of θ.
 - **Noise**: per-point diagonal ``yerr**2 + jitter**2``, or an opt-in dense
   covariance of the observations. The dense covariance replaces the SEM
@@ -32,10 +45,17 @@ import jax.numpy as jnp  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy.optimize import minimize  # noqa: E402
 from tinygp import GaussianProcess, kernels, noise  # noqa: E402
+from tinygp.kernels.distance import L1Distance, L2Distance  # noqa: E402
 
 jax.config.update("jax_enable_x64", True)
 
-KERNELS = {"matern52": 0, "matern32": 1, "expsquared": 2}
+KERNELS = {"matern52": 0, "matern32": 1, "expsquared": 2,
+           "matern52_l1": 3, "matern32_l1": 4}
+#: the Matérn kernels as they were built before 2026-12-06 (see the module docstring)
+LEGACY_L1 = {"matern52": "matern52_l1", "matern32": "matern32_l1"}
+#: stored in every new GPRegressor; objects saved before the Matérn kernels
+#: moved to the Euclidean distance do not carry it
+KERNEL_BUILD = 2
 MEANS = {"constant": 0, "linear": 1}
 
 #: Opt-in XLA compilation of the predict path.
@@ -56,9 +76,13 @@ USE_JIT = os.environ.get("HALOEMU_GP_JIT", "0").lower() not in ("0", "",
 
 def _base_kernel(kid):
     if kid == 0:
-        return kernels.Matern52()
+        return kernels.Matern52(distance=L2Distance())
     if kid == 1:
-        return kernels.Matern32()
+        return kernels.Matern32(distance=L2Distance())
+    if kid == 3:
+        return kernels.Matern52(distance=L1Distance())
+    if kid == 4:
+        return kernels.Matern32(distance=L1Distance())
     return kernels.ExpSquared()
 
 
@@ -175,6 +199,8 @@ class GPRegressor:
     Parameters
     ----------
     kernel : {"matern52", "matern32", "expsquared"}
+        On the Euclidean distance. ("matern52_l1", "matern32_l1": the invalid
+        form used before 2026-12-06, kept for old saved objects only.)
     mean : {"constant", "linear"}
     n_restarts : int
         Deterministic optimizer restarts (best marginal likelihood wins).
@@ -192,6 +218,7 @@ class GPRegressor:
         self.mean = mean
         self._kid = KERNELS[kernel]
         self._mid = MEANS[mean]
+        self._kernel_build = KERNEL_BUILD
         self.n_restarts = int(n_restarts)
         self.jitter_floor = float(jitter_floor)
         if self.n_restarts < 1:
@@ -390,6 +417,18 @@ class GPRegressor:
         state = dict(self.__dict__)
         state.pop("_pred_fn", None)
         return state
+
+    def __setstate__(self, state):
+        """Objects saved before 2026-12-06 carry no ``_kernel_build``; their
+        Matérn kernels were fitted on the L1 distance and are loaded as the
+        ``_l1`` form, so that they predict what they predicted then."""
+        state = dict(state)
+        if "_kernel_build" not in state:
+            legacy = LEGACY_L1.get(state.get("kernel"))
+            if legacy is not None:
+                state["kernel"], state["_kid"] = legacy, KERNELS[legacy]
+            state["_kernel_build"] = 1
+        self.__dict__.update(state)
 
     def predict(self, Xstar, *, return_var: bool = True):
         """Predict at ``Xstar`` ``(M, d)``. Returns ``mean`` or ``(mean, var)``."""

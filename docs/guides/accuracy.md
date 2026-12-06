@@ -74,7 +74,7 @@ improvements and proved the rest already optimal:
 - A linear mean for the f(R) `hmf` boost (trades F5n1 for F6n1; restarts is the
   real fix).
 - `matern` kernel for any trained emulator (worse-to-catastrophic on these smooth
-  targets).
+  targets). Note of 2026-12-06: the Matern kernels of those comparisons were built on the sum-of-absolute-differences distance, which is not a valid covariance in several dimensions; on the ordinary distance (the form since 2026-12-06) a Matern-5/2 kernel is about as good as `expsquared` and no better: `analysis/gp_kernel_distance_check_20261206_v1`.
 
 ## Open items
 
