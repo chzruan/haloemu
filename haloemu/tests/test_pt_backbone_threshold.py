@@ -219,14 +219,15 @@ def test_xi_hh_nbar_pt_reproduces_ptbackbone_from_the_stored_tables(reg, ref, ca
     assert np.allclose(pts["xi"][:, :6], out["xi"][:, :6], rtol=0, atol=1e-12, equal_nan=True)   # at the centres of the six node bins: the bin values
     # a chosen set of samples: four trained levels and four sparser than the trained edge (the mass extrapolation)
     lg = R["lg_levels"]
-    lev = art.predict_from_tables(th, tab, lg_nbar=lg)
+    # ptbackbone's continuation beyond the trained edge is continuation="rule" (the default until 2026-12-08)
+    lev = art.predict_from_tables(th, tab, lg_nbar=lg, continuation="rule")
     assert lev["xi"].shape == (36, 40) and _close(lev["xi"], R[pre + "levels_bins_xi"]) and _close(lev["b1E"], R[pre + "levels_bins_b1"])
     assert lev["extrapolated"].tolist() == [False] * 4 + [True] * 4 and lev["levels"].tolist() == [32, 29, 18, 5, -1, -1, -1, -1]
     assert np.array_equal(lev["pair_i"], R[pre + "levels_bins_pair_i"]) and np.array_equal(lev["pair_j"], R[pre + "levels_bins_pair_j"])
     assert _close(lev["lg_mass_cut"][4:], R[pre + "levels_bins_lgM_cut_abundance_matched"][4:]) and np.isnan(lev["lg_mass_cut"][:4]).all()
     assert _close(lev["b1E_err_frac"][4:], R[pre + "levels_bins_b1_sigma_frac"][4:]) and np.all(np.diff(lev["b1E"][3:]) > 0)
     assert np.allclose(lev["clipped_level_lg_nbar"][4:], art.lg_nbar[-1]) and lev["xi_hh"].shape == (8, 8, 40)
-    levp = art.predict_from_tables(th, tab, lg_nbar=lg, r=rp)
+    levp = art.predict_from_tables(th, tab, lg_nbar=lg, r=rp, continuation="rule")
     assert _close(levp["xi"], R[pre + "levels_points_xi"])
     ve = lev["validity"]["extrapolation"]
     assert ve["extrapolation"] is True and ve["beyond_validated_density"] == [False] * 6 + [True] * 2
@@ -238,7 +239,7 @@ def test_xi_hh_nbar_pt_reproduces_ptbackbone_from_the_stored_tables(reg, ref, ca
     scaled = np.maximum(-1.0, out["xi"][full[(27, 27)]] * (lev["b1E"][5] / out["b1E"][27]) ** 2)
     assert np.allclose(lev["xi"][row[(5, 5)]], scaled, rtol=1e-12, atol=0)
     # a selection of pairs of the requested samples
-    sub = art.predict_from_tables(th, tab, lg_nbar=lg[[0, 3, 5]], pairs=([0, 1, 2], [1, 2, 2]))
+    sub = art.predict_from_tables(th, tab, lg_nbar=lg[[0, 3, 5]], pairs=([0, 1, 2], [1, 2, 2]), continuation="rule")
     assert sub["xi"].shape == (3, 40) and np.array_equal(sub["xi"][0], out["xi"][full[(0, 27)]]) and np.array_equal(sub["xi"][2], lev["xi"][row[(5, 5)]])
     # ptbackbone's runtime-table predictions are stored too (the runtime test compares with them)
     assert R[case + "__runtime__bins_xi"].shape == (406, 40)
@@ -403,7 +404,7 @@ def test_runtime_prediction_at_the_fiducial(reg, ref, gravity):
     out = reg.predict("xi_hh_nbar_pt", gravity, Z, th, tables="runtime")
     assert out["xi"].shape == (406, 40) and out["validity"]["route_selection"]["tables"] == "runtime"
     assert _close(out["xi"], R[case + "__runtime__bins_xi"], rtol=1e-6)
-    lev = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"], r=R["r_points"], tables="runtime")       # cached tables
+    lev = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"], r=R["r_points"], tables="runtime", continuation="rule")   # cached tables
     assert _close(lev["xi"], R[case + "__runtime__levels_points_xi"], rtol=1e-6)
     s = (out["r"] > 2.03) & (out["r"] < 50.5)
     frac = np.abs(out["xi"][:, s] / R[case + "__stored__bins_xi"][:, s] - 1)

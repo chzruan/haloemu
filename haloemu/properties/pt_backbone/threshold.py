@@ -60,6 +60,7 @@ import numpy as np
 from haloemu.core.artifact import ArtifactIO
 from haloemu.core.theta import as_vector
 
+from . import continuation_measured as CM
 from . import smallscale_emulator as SE
 from . import smallscale_model as M
 from . import smallscale_predict as P
@@ -594,16 +595,22 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         """The backbone tables at theta from the runtime pipeline (cached): ``runtime_threshold_tables`` with this gravity."""
         return runtime_threshold_tables(self._theta(theta), self.gravity, threads=threads)
 
-    def predict_from_tables(self, theta, tables, *, r=None, lg_nbar=None, pairs=None, extrapolate=None, tables_source="given"):
+    def predict_from_tables(self, theta, tables, *, r=None, lg_nbar=None, pairs=None, extrapolate=None, tables_source="given",
+                            continuation=None):
         """The dict of ``predict`` from ready-made backbone tables (unbinned lattice T [5, 5, n], C [n] on rl, and the linear
         xi on rlin: a :class:`.smallscale_model.Tables` or a mapping with those names). The bias anchor's linear P(k) comes
         from CAMB (given tables keep the anchor they always had, as in ptbackbone)."""
         th = self._theta(theta)
-        return self._compose(th, as_tables(tables), r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source=tables_source)
+        return self._compose(th, as_tables(tables), r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source=tables_source,
+                             continuation=continuation)
 
-    def _compose(self, th, tab, *, r, lg_nbar, pairs, extrapolate, tables_source):
+    def _compose(self, th, tab, *, r, lg_nbar, pairs, extrapolate, tables_source, continuation=None):
         """The dict of ``predict``. ``tab``: the backbone tables, with the CAMB anchor; None: the tables and the anchor's
-        linear P(k) from the table emulator in use (ptbackbone's ``XiHH`` with its default source builds both)."""
+        linear P(k) from the table emulator in use (ptbackbone's ``XiHH`` with its default source builds both).
+        ``continuation``: the rule for samples beyond the trained edge. None or "measured" (the default since 2026-12-08): the
+        edge's curve times the ratio measured in the fiducial boxes, :mod:`.continuation_measured`. "rule": ptbackbone's rule,
+        served until then (the edge's curve times the ratio of the linear biases)."""
+        rule = CM.check(continuation)
         source = "tabemu" if tab is None else "camb"
         b_tr, a0, sig_tr, sig_a = self._bias_with_errors(th, source)                 # refuses a theta outside the design
         X = self.predictor()
@@ -630,6 +637,23 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
             ext = dict(o["validity"])
         xi, ok = np.asarray(o["xi"], float), np.asarray(o["ok"], bool)
         n = lgn.size
+        if rule == "measured" and np.any(extrapolated):
+            # ptbackbone's xi of a pair with a continued sample is the curve of the pair with that sample replaced by the trained
+            # edge, times the ratio of the linear biases (floored at -1): here the same curve times the measured ratio
+            base = X.predict(th, r=r, tables=tab)
+            base_xi = np.asarray(base["xi"], float)
+            if base_xi.shape[1] != xi.shape[1]:
+                raise RuntimeError("the trained pairs came back on other separations than the requested samples")
+            row = {(int(a), int(b)): k for k, (a, b) in enumerate(zip(base["pair_i"], base["pair_j"]))}
+            edge = np.array([int(np.argmin(np.abs(lgn_tr - x))) for x in clipped])
+            rows = np.flatnonzero(extrapolated[pi] | extrapolated[pj])
+            base_rows = np.array([row[(min(edge[pi[k]], edge[pj[k]]), max(edge[pi[k]], edge[pj[k]]))] for k in rows])
+            ln_rho = CM.pair_ln_ratio("xi", lgn[pi[rows]], lgn[pj[rows]], np.asarray(o["r"], float))
+            xi = xi.copy()
+            with np.errstate(invalid="ignore", over="ignore"):
+                xi[rows] = np.maximum(-1.0, base_xi[base_rows] * np.exp(ln_rho))
+            ext = dict(ext, replaced_for_xi="continuation=\"measured\": the ratio of the linear biases described here is replaced by the "
+                                            "measured ratio of validity[\"continuation\"]; b1E is still the continued bias")
         if pairs is not None:
             qi, qj = np.asarray(pairs[0], int).reshape(-1), np.asarray(pairs[1], int).reshape(-1)
             if qi.shape != qj.shape or qi.size == 0 or np.any(qi < 0) or np.any(qj < 0) or np.any(qi >= n) or np.any(qj >= n):
@@ -642,6 +666,7 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         cube[pj, pi] = xi
         bins = "edges" in o
         validity = self._validity(extrapolation=ext, tables=tables_source, r_kind="bin averages" if bins else "point values", anchor=source)
+        validity["continuation"] = {"name": rule, **(CM.VALIDITY if rule == "measured" and np.any(extrapolated) else {})}
         validity["pairs"] = {"n_pairs": int(pi.size), "n_not_ok": int((~ok).sum()),
                              "convention": "pair_i, pair_j index lg_nbar; all i <= j by default, j the sparser member"}
         # r, r_edges, pair_i and pair_j are COPIES: ptbackbone's predictor returns its own grid arrays, and a caller who
@@ -650,6 +675,7 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         return {"r": np.array(o["r"], float), "r_edges": np.array(o["edges"], float) if bins else None, "kind": o["kind"],
                 "xi": xi, "xi_hh": cube, "ok": ok, "pair_i": pi, "pair_j": pj, "pair_keys": [(int(i), int(j)) for i, j in zip(pi, pj)],
                 "lg_nbar": lgn, "levels": self._match_levels(lgn), "b1E": b1, "b1E_err_frac": sig, "alpha0": float(o["alpha0"]),
+                "continuation": rule,
                 "alpha0_err": float(sig_a), "extrapolated": extrapolated, "clipped_level_lg_nbar": clipped, "lg_mass_cut": cuts,
                 "validity": validity, "theta": th, "theta_keys": tuple(self.theta_keys), "gravity": self.gravity,
                 "redshift": float(self.redshift), "route": "pt_threshold", "growth": validity["route_selection"]["growth"],
@@ -657,21 +683,27 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
                                  if bins else "point (below 2.03 Mpc/h interpolated in ln r between the bin values; above 50.5 Mpc/h the PT backbone)")}
 
     def predict(self, theta, *, r=None, lg_nbar=None, pairs=None, extrapolate=None, return_var=False, seed_debias=None, threads=1,
-                tables="emulated"):
+                tables="emulated", continuation=None):
         """The xi_hh dict at ONE cosmology. ``tables="emulated"`` (the default since 2026-11-19, as in ptbackbone): the
         backbone tables and the linear P(k) of the bias anchor from the released table emulator ``tabemu_pt`` (about 0.4 s at
         a new theta; inside its design box, which is the training design). ``tables="runtime"`` (``"exact"`` is the same): the
         run-time path, the only one until 2026-11-19 and unchanged (CAMB, velocileptors, the lattice correction; the f(R)
         growth for fRn1; 30-55 s at a new theta, then cached; ``threads`` for velocileptors). ``seed_debias`` is inert;
-        ``return_var`` is not served."""
+        ``return_var`` is not served. ``continuation``: the rule for samples beyond the trained edge. None or "measured"
+        (the default since 2026-12-08): the edge's curve times the ratio measured in the fiducial boxes
+        (:mod:`.continuation_measured`: its tested range and its limits, among them xi of a pair of TWO continued samples 10-17
+        per cent low). "rule": the continuation served until then, bit for bit (the edge's curve times the ratio of the linear
+        biases; 18-30 per cent high at 3-20 Mpc/h for haloes above 10^15)."""
         self._no_var(return_var)
         th = self._theta(theta)
         if TE.table_source(tables) == "emulated":
             self._anchor_source(th, tables)                                  # the range check, then the table emulator in use
-            return self._compose(th, None, r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source="emulated")
+            return self._compose(th, None, r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source="emulated",
+                                 continuation=continuation)
         TB.predict_bias(self.state, th, check_range="raise")                 # refuse a theta outside the design before the tables
         tab = self.runtime_tables(th, threads=threads)
-        return self.predict_from_tables(th, tab, r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source="runtime")
+        return self.predict_from_tables(th, tab, r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source="runtime",
+                                        continuation=continuation)
 
 
 __all__ = ["BNbarPTEmulator", "XiHHNbarPTEmulator", "ServedSettings", "runtime_threshold_tables", "set_anchor_from_linear_pk",

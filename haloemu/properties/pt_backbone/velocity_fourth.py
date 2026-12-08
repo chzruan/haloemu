@@ -489,13 +489,18 @@ class VelNbarPTM40M22M04Emulator(VT.VelNbarPTM30M12Emulator):
         return val
 
     def predict(self, theta, *, lg_nbar=None, pairs=None, extrapolate=None, tables="emulated", seed_debias=None, return_var=False,
-                threads=1, far_line=None, linear_pk=None, twin_linear_pk=None, moment=None, label=None):
+                threads=1, far_line=None, linear_pk=None, twin_linear_pk=None, moment=None, label=None, continuation=None):
         """ptbackbone's ``M4.predict(theta)`` / ``M4fR.predict(theta)`` (no ``lg_nbar``: the 406 pairs of the 28 trained levels) or
         ``M4Levels.predict_levels(theta, lg_nbar)`` (every pair i <= j of the requested samples: trained levels within 0.003 dex, or
         sparser than the trained edge down to lg n = -7.38, TESTED TO -6.031 ONLY), at ONE cosmology. Returns every key of the
         ptbackbone call, the additions of the module text (the lower moments, c40, c22, c04, their marks, the unions of the marks)
         and the keys of the other velocity labels (``moment``, ``cube``, ``r_edges``, ``pair_keys``, ``levels``, ``b1E``, ``units``,
-        ``definition``, ``validity``, ...). ``pairs``, ``extrapolate`` as there. ONLY ``tables="emulated"``."""
+        ``definition``, ``validity``, ...). ``pairs``, ``extrapolate`` as there. ONLY ``tables="emulated"``.
+        ``continuation``: None or "measured" (the default since 2026-12-08, :mod:`.continuation_measured`): m20 of the pairs
+        with a sample beyond the trained edge is the one of ``vel_nbar_pt_msum_mdif`` with that keyword, and c40 is rebuilt
+        with it; the other moments about zero, c22 and c04 are not changed. "rule": ptbackbone's continuation throughout, as
+        served until then."""
+        rule = VS2.CM.check(continuation)
         self._refuse_keywords(tables, linear_pk, twin_linear_pk, far_line, return_var)
         th = np.array(self._theta(theta), dtype=np.float64)
         self.m10_emulator()._refuse_outside(th)
@@ -513,6 +518,19 @@ class VelNbarPTM40M22M04Emulator(VT.VelNbarPTM30M12Emulator):
         out = {k: (np.array(v, copy=True) if isinstance(v, np.ndarray) else v) for k, v in o.items()}
         lg_s = np.asarray(out["lg_nbar"], float)
         n = lg_s.size
+        measured = rule == "measured" and lgn is not None and bool(np.any(np.asarray(out["extrapolated"], bool)))
+        if measured:                                                    # on every pair, before a selection: the marks are counted on these
+            t = self.third().predict(th, lg_nbar=lgn, extrapolate=extrapolate, continuation="measured")
+            if not (np.array_equal(t["pair_i"], out["pair_i"]) and np.array_equal(t["pair_j"], out["pair_j"])):
+                raise RuntimeError("vel_nbar_pt_m30_m12 returned other pairs than the fourth-moment call")
+            m10, m20, m30 = np.asarray(out["m10"], float), np.asarray(t["m20"], float), np.asarray(out["m30"], float)
+            with np.errstate(invalid="ignore"):
+                out["c40"] = np.asarray(out["m40"], float) - 4.0 * m10 * m30 + 6.0 * m10**2 * m20 - 3.0 * m10**4
+            out["m20"] = m20.copy()
+            out["c40_not_positive"] = np.isfinite(out["c40"]) & ~(out["c40"] > 0)
+            if "c20_not_positive" in out:
+                out["c20_not_positive"] = np.asarray(t["c20_not_positive"], bool).copy()
+            o = dict(out)
         if pairs is not None:
             sel, qi, qj = V._VelocityPTEmulator._select_pairs(pairs, out["pair_i"], out["pair_j"], n)
             for k in PAIR_KEYS:
@@ -520,6 +538,7 @@ class VelNbarPTM40M22M04Emulator(VT.VelNbarPTM30M12Emulator):
                     out[k] = np.asarray(out[k])[sel]
             out["pair_i"], out["pair_j"] = qi, qj
         pi, pj = np.asarray(out["pair_i"], int), np.asarray(out["pair_j"], int)
+        out["continuation"] = rule
         out.update({"moment": moment, "r_edges": np.asarray(self.r_edges, float).copy(), "pair_keys": [(int(a), int(b)) for a, b in zip(pi, pj)],
                     "levels": self.m10_emulator()._match_levels(lg_s), "b1E": np.asarray(out["b1"], float).copy(),
                     "units": UNITS.get(moment, UNITS["m40"]), "definition": DEFINITION.get(moment),
@@ -527,6 +546,8 @@ class VelNbarPTM40M22M04Emulator(VT.VelNbarPTM30M12Emulator):
                     "gravity": self.gravity, "redshift": float(self.redshift), "route": "pt_threshold_velocity_fourth_moments",
                     "kind": "bin averages", "r_convention": "bin (r^2-weighted averages over halocat's 59 grid59 shells; r = the shell centres "
                                                             "of the training data)"})
+        if measured:
+            out["validity"]["continuation"] = VS2.measured_validity(out["validity"].get("continuation", {}))
         if moment is not None:
             M = np.asarray(out[moment], float)
             cube = np.full((n, n, M.shape[1]), np.nan)

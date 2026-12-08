@@ -582,3 +582,49 @@ The `tabemu_pt` entries record ptbackbone's file (its sha256 equals that of the 
 second copy is kept under `source/`), ptbackbone's json record of it and its acceptance summary, the design, the
 copied code, and ptbackbone's served default predictions at one fiducial and one held-out cosmology per gravity
 (`source/reference_<gravity>.npz`, the reference of the tests).
+
+## Beyond the trained edge: the measured continuation (released 2026-12-08)
+
+USER DECISIONS 2026-12-07: a continuation measured in the simulations, in a simple form, for ξ and c20 only, released as
+the default. Record: `analysis/threshold_continuation_measured_20261207_v1/` (README, the note in `note_continuation/`).
+
+Samples sparser than the sparsest trained one (lg n < -5.542, haloes above about 10^14.4) were continued by a rule: ξ
+by the ratio of linear biases, the velocity moments in the logarithm of that bias. Pairs of haloes counted in 95 boxes
+of each fiducial model showed that rule's ξ 18-30 per cent too high at 3-20 Mpc/h for haloes above 10^15 and its
+c20 = m20 - m10² wrong by tens to hundreds of per cent. Since 2026-12-08, for X = ξ and X = c20:
+
+    X(sample, partner; r) = X_emulator(trained edge, partner; r) × ρ_X,
+    ln ρ_X = [c1(r) + e(r)(x - x0)] Δ + c2(r) Δ²,
+
+with Δ = lg n_edge - lg n_sample, x = lg n of the partner (held at the edge for a partner that is itself continued), and
+c1, c2, e per separation shell from the 95 fiducial ΛCDM boxes (three numbers per shell, no term in the cosmology;
+`haloemu/properties/pt_backbone/continuation_measured.py`, `continuation_table_v1.py`). m20 = c20 + m10² with the m10
+served as before; c30 and c40 are rebuilt with that m20. m10, c02 and the other moments about zero keep the earlier
+continuation. `b1E` is unchanged.
+
+| keyword | what is served |
+|---|---|
+| none, or `continuation="measured"` | the measured continuation (the default since 2026-12-08) |
+| `continuation="rule"` | the continuation served until then, bit for bit |
+
+The keyword is taken by `xi_hh_nbar_pt` (and the plain label `xi_hh_nbar`), `vel_nbar_pt_msum_mdif`, `vel_nbar_pt_c20`,
+`vel_nbar_pt_c02`, `vel_nbar_pt_m30_m12`, `vel_nbar_pt_m40_m22_m04`. The mass-bin conversions take no keyword and
+follow the default; their default bins end below the trained edge and do not change. Nothing changes for the trained
+samples.
+
+Accuracy, rms error of the ratio to the trained edge over the 44 training cosmologies with 0.25 ≤ Ω_m ≤ 0.35, densest
+partner, 5-10 Mpc/h, per cent:
+
+| | haloes above 10^14.6: measured, earlier rule | haloes above 10^15.0: measured, earlier rule | noise of five boxes (10^15.0) |
+|---|---|---|---|
+| ξ | 1.2, 5.6 | 5.0, 19.7 | 2.5 |
+| c20 | 1.6, 13.6 | 7.8, 102 | 7.7 |
+
+Limits to state with any use:
+
+- no term in the cosmology: the ratio falls with rising Ω_m, and outside 0.25-0.35 the error grows;
+- below 3 Mpc/h it is not tested; inside 2.37 Mpc/h the ratio of that shell is held;
+- a pair of two continued samples (both haloes above 10^14.4): ξ 10-17 per cent low at 5-20 Mpc/h, where the earlier
+  rule is within 10; c20 within 9 per cent from 10 Mpc/h and 4-29 per cent low at 5-10 Mpc/h;
+- c30 and c40 of continued pairs: no accuracy is stated;
+- the fit and its fiducial tests share the same initial conditions (ΛCDM, F5, F6 boxes 6-100).

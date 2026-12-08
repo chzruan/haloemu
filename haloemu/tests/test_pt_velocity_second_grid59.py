@@ -135,7 +135,8 @@ def test_the_copied_call_path():
 @pytest.mark.parametrize("gravity", GRAVITIES)
 def test_reproduces_ptbackbone(reg, ref, gravity):
     """ptbackbone's MsumMdif at the stored cases: flags identical, numbers equal to rounding (bit for bit with two threads, the
-    setting of the reference; see _same_to_rounding)"""
+    setting of the reference; see _same_to_rounding). ptbackbone's continuation is ``continuation="rule"`` (the default until
+    2026-12-08; the default since is the measured continuation of c20, tests/test_continuation_measured.py)."""
     R = ref[gravity]
     for case in CASES[gravity]:
         th = R[f"{case}__theta"]
@@ -145,7 +146,7 @@ def test_reproduces_ptbackbone(reg, ref, gravity):
             keys = [k[len(pre):] for k in R if k.startswith(pre)]
             assert len(keys) >= 25
             for label in (SHARED, *LABELS.values()):
-                o = reg.predict(label, gravity, Z, th, **({} if lg is None else {"lg_nbar": lg.tolist()}))
+                o = reg.predict(label, gravity, Z, th, continuation="rule", **({} if lg is None else {"lg_nbar": lg.tolist()}))
                 bad = [k for k in keys if not _same_to_rounding(o[k], R[pre + k])]
                 assert bad == [], (case, call, label, bad)
 
@@ -156,7 +157,8 @@ def test_m10_is_vel_nbar_pt_m10_and_c20_is_rebuilt(reg, ref, gravity):
     th = R[f"{CASES[gravity][0]}__theta"]
     for lg in (None, R["lg_lev"].tolist()):
         kw = {} if lg is None else {"lg_nbar": lg}
-        c20, c02 = reg.predict(LABELS["c20"], gravity, Z, th, **kw), reg.predict(LABELS["c02"], gravity, Z, th, **kw)
+        rule = {"continuation": "rule"}                 # ptbackbone's rebuilt c20 (the measured continuation: test_continuation_measured.py)
+        c20, c02 = reg.predict(LABELS["c20"], gravity, Z, th, **kw, **rule), reg.predict(LABELS["c02"], gravity, Z, th, **kw, **rule)
         m10 = reg.predict("vel_nbar_pt_m10", gravity, Z, th, **kw)
         assert _same(c20["m10"], m10["m10"]) and _same(c20["inside_r_min"], m10["inside_r_min"]) and _same(c20["b1"], m10["b1E"])
         ok = np.isfinite(c20["c20"])

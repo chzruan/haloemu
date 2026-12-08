@@ -58,6 +58,7 @@ from haloemu.core.artifact import ArtifactIO
 from haloemu.core.theta import as_vector
 
 from . import tabemu as TE
+from . import continuation_measured as CM
 from . import velocity as V
 from . import velthr_extrap as VX
 from . import velthr_msum_mdif as MM
@@ -354,6 +355,16 @@ def _check_npz(npz: bytes, gravity: str):
     return {"n_pairs": int(np.asarray(d["pi"]).size), "n_shells": int(np.asarray(d["r"]).size), "models": [int(m) for m in d["models"]]}
 
 
+def measured_validity(continuation):
+    """The ``validity["continuation"]`` of a call with ``continuation="measured"``: the text of the continuation in use (it still
+    serves m10, m02 and the higher moments about zero) with the measured rule of c20 and m20 added."""
+    return dict(continuation, name="measured",
+                measured=dict(CM.VALIDITY, marks="for pairs with a sample beyond the trained edge: c20 and m20 follow the measured "
+                              "rule in every cell; `held` and `clipped` describe m02 only; `c20_caution` is the mark of the pair of "
+                              "trained samples the pair is clipped to, or c20 not positive, or r < 3 Mpc/h; the counts in `n_cells` are "
+                              "of the returned values (all pairs of the call)"))
+
+
 class VelNbarPTMsumMdifEmulator(ArtifactIO):
     """``vel_nbar_pt_msum_mdif``: the two second-moment targets of the 406 density-threshold pairs on the 59 grid59 shells (one
     gravity), holding ptbackbone's trained file (bytes; the fRn1 entry reads the LCDM entry's file at prediction time). ``predict``
@@ -549,7 +560,7 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
         return val
 
     def predict(self, theta, *, lg_nbar=None, pairs=None, extrapolate=None, tables="emulated", seed_debias=None, return_var=False,
-                threads=1, far_line=None, linear_pk=None, twin_linear_pk=None, moment=None, label=None):
+                threads=1, far_line=None, linear_pk=None, twin_linear_pk=None, moment=None, label=None, continuation=None):
         """ptbackbone's ``MsumMdif.predict(theta)`` (no ``lg_nbar``: the 406 pairs of the 28 trained levels) or
         ``MsumMdif.predict_levels(theta, lg_nbar)`` (every pair i <= j of the requested samples: trained levels within 0.003 dex, or
         sparser than the trained edge down to lg n = -7.38, TESTED TO -6.031 ONLY, NOT VALIDATED BEYOND), at ONE cosmology. Returns
@@ -559,7 +570,12 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
         ``pair_extrapolated``, ``held``, ``clipped``, ``m10_held``, ``m10_clipped``, false ``beyond_validated`` and ``clipped_level``.
         ``pairs=(i, j)``: selected pairs of the samples; ``extrapolate=False``: refuse a sample beyond the trained edge.
         ONLY ``tables="emulated"`` (module text): ``tables="runtime"``, ``linear_pk``, ``far_line`` raise; ``seed_debias`` is inert;
-        ``return_var`` raises."""
+        ``return_var`` raises. ``continuation``: None or "measured" (the default since 2026-12-08,
+        :mod:`.continuation_measured`): c20 of a pair with a sample beyond the trained edge is the c20 of the pair with that
+        sample replaced by the edge, times a ratio measured in the fiducial boxes; m20 = c20 + m10^2 with the served m10; msum,
+        mdif and their logarithms follow; m10 and m02 keep ptbackbone's continuation. "rule": ptbackbone's continuation for
+        every quantity, as served until then, bit for bit (the module text and ``validity["continuation"]`` describe it)."""
+        rule = CM.check(continuation)
         self._refuse_keywords(tables, linear_pk, twin_linear_pk, far_line, return_var)
         th = np.array(self._theta(theta), dtype=np.float64)
         self.m10_emulator()._refuse_outside(th)
@@ -581,6 +597,10 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
         out = {k: (np.array(v, copy=True) if isinstance(v, np.ndarray) else v) for k, v in o.items()}
         lg_s = np.asarray(out["lg_nbar"], float)
         n = lg_s.size
+        measured = rule == "measured" and lgn is not None and bool(np.any(np.asarray(out["extrapolated"], bool)))
+        if measured:                                                    # on every pair, before a selection: the marks are counted on these
+            self._measured_c20(th, out, lg_s, np.asarray(out["pair_i"], int), np.asarray(out["pair_j"], int))
+            o = dict(out)
         if pairs is not None:
             sel, qi, qj = V._VelocityPTEmulator._select_pairs(pairs, out["pair_i"], out["pair_j"], n)
             for k in PAIR_KEYS:
@@ -588,6 +608,7 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
                     out[k] = np.asarray(out[k])[sel]
             out["pair_i"], out["pair_j"] = qi, qj
         pi, pj = np.asarray(out["pair_i"], int), np.asarray(out["pair_j"], int)
+        out["continuation"] = rule
         out.update({"moment": moment, "r_edges": np.asarray(self.r_edges, float).copy(), "pair_keys": [(int(a), int(b)) for a, b in zip(pi, pj)],
                     "levels": self.m10_emulator()._match_levels(lg_s), "b1E": np.asarray(out["b1"], float).copy(),
                     "units": UNITS.get(moment, UNITS["m20"]), "definition": DEFINITION.get(moment),
@@ -595,6 +616,8 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
                     "gravity": self.gravity, "redshift": float(self.redshift), "route": "pt_threshold_velocity_second_moments",
                     "kind": "bin averages", "r_convention": "bin (r^2-weighted averages over halocat's 59 grid59 shells; r = the shell centres "
                                                             "of the training data)"})
+        if measured:
+            out["validity"]["continuation"] = measured_validity(out["validity"]["continuation"])
         if moment is not None:
             M = np.asarray(out[moment], float)
             cube = np.full((n, n, M.shape[1]), np.nan)
@@ -602,6 +625,48 @@ class VelNbarPTMsumMdifEmulator(ArtifactIO):
             cube[pj, pi] = M
             out["cube"] = cube
         return out
+
+    def _measured_c20(self, th, out, lg_s, pi, pj):
+        """In place: m20, c20, msum, mdif (and their logarithms, ``c20_not_positive`` and ``c20_caution``) of the pairs with a
+        sample beyond the trained edge, from the c20 of the pair of trained samples they are clipped to and the measured ratio.
+        ``c20_caution`` of these pairs: the trained pair's own mark, or c20 not positive, or r below the tested 3 Mpc/h."""
+        trained = self._raw(th, None)
+        row = {(int(a), int(b)): k for k, (a, b) in enumerate(zip(np.asarray(trained["pair_i"], int), np.asarray(trained["pair_j"], int)))}
+        clip = np.asarray(out["clipped_level"], int)
+        new = np.asarray(out["extrapolated"], bool)
+        rows = np.flatnonzero(new[pi] | new[pj])
+        if rows.size == 0:
+            return
+        base_rows = np.array([row[(min(clip[pi[k]], clip[pj[k]]), max(clip[pi[k]], clip[pj[k]]))] for k in rows])
+        m10 = np.asarray(out["m10"], float)[rows]
+        m02 = np.asarray(out["m02"], float)[rows]
+        with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+            base = np.asarray(trained["m20"], float)[base_rows] - np.asarray(trained["m10"], float)[base_rows] ** 2
+            c20 = base * np.exp(CM.pair_ln_ratio("c20", lg_s[pi[rows]], lg_s[pj[rows]], np.asarray(out["r"], float)))
+            has = np.isfinite(np.asarray(out["m20"], float)[rows]) & np.isfinite(m10)      # cells that had a value keep one
+            m20 = np.where(has, c20 + m10**2, np.nan)
+            old = {k: np.asarray(out[k], float)[rows] for k in ("msum", "mdif")}
+            fresh = {"msum": m20 + m02, "mdif": m20 - m02}
+            for k in ("msum", "mdif"):
+                key = f"ln_{k}_b2"
+                if key in out:
+                    shifted = np.asarray(out[key], float)[rows] + np.log(fresh[k] / old[k])
+                    out[key] = np.array(out[key], float)
+                    out[key][rows] = np.where(np.isfinite(shifted), shifted, np.nan)
+                out[k] = np.array(out[k], float)
+                out[k][rows] = fresh[k]
+            positive = has & (c20 > 0.0)
+        out["m20"] = np.array(out["m20"], float)
+        out["m20"][rows] = m20
+        out["c20"] = np.array(out["c20"], float)
+        out["c20"][rows] = np.where(positive, c20, np.nan)
+        if "c20_not_positive" in out:
+            out["c20_not_positive"] = np.array(out["c20_not_positive"], bool)
+            out["c20_not_positive"][rows] = has & ~positive
+        if "c20_caution" in out:
+            untested = (np.asarray(out["r"], float) < CM.R_TESTED_FROM)[None, :]
+            out["c20_caution"] = np.array(out["c20_caution"], bool)
+            out["c20_caution"][rows] = has & (~positive | np.asarray(trained["c20_caution"], bool)[base_rows] | untested)
 
     def _theta(self, theta):
         return as_vector(theta, self.theta_keys)

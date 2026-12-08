@@ -270,10 +270,11 @@ def test_default_path_reproduces_ptbackbone(reg, ref, clean_caches, gravity, cas
     assert v["theory_inputs"]["tables"] == "emulated" and v["theory_inputs"]["table_emulator"]["r_range_Mpc_h"] == [0.5, 300.0]
     p = reg.predict("xi_hh_nbar_pt", gravity, Z, th, r=R["r_points"])
     assert _close(p["xi"], R[pre + "points_xi"]) and R["r_points"].max() == 250.0
-    lv = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"])
+    # ptbackbone's continuation of the four samples beyond the trained edge is continuation="rule" (the default until 2026-12-08)
+    lv = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"], continuation="rule")
     assert _close(lv["xi"], R[pre + "levels_bins_xi"]) and _close(lv["b1E"], R[pre + "levels_bins_b1"])
     assert lv["extrapolated"].tolist() == [False] * 4 + [True] * 4 and _close(lv["lg_mass_cut"][4:], R[pre + "levels_bins_lgM_cut_abundance_matched"][4:])
-    lp = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"], r=R["r_points"])
+    lp = reg.predict("xi_hh_nbar_pt", gravity, Z, th, lg_nbar=R["lg_levels"], r=R["r_points"], continuation="rule")
     assert _close(lp["xi"], R[pre + "levels_points_xi"])
     for m in VEL_MOMENTS:
         res = reg.predict(VEL[m], gravity, Z, th)
