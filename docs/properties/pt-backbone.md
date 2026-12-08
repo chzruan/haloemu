@@ -626,5 +626,9 @@ Limits to state with any use:
 - below 3 Mpc/h it is not tested; inside 2.37 Mpc/h the ratio of that shell is held;
 - a pair of two continued samples (both haloes above 10^14.4): ξ 10-17 per cent low at 5-20 Mpc/h, where the earlier
   rule is within 10; c20 within 9 per cent from 10 Mpc/h and 4-29 per cent low at 5-10 Mpc/h;
+- the fourth moments about zero m40, m22, m04 keep the earlier continuation (the measured form was tried for them and
+  is worse over other cosmologies): against pairs of haloes counted in the fiducial boxes, m40 of haloes above 10^14.85 is
+  3-18 per cent low at 5-60 Mpc/h, and the mean infall around these haloes 2-9 per cent too weak in ΛCDM and F5; a galaxy
+  model built on these tables has fourth moments about zero 2-5 per cent low at 5-20 Mpc/h (second moments 0.4-1.4);
 - c30 and c40 of continued pairs: no accuracy is stated;
 - the fit and its fiducial tests share the same initial conditions (ΛCDM, F5, F6 boxes 6-100).

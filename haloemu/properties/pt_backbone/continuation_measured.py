@@ -37,6 +37,12 @@ NOT tested or not good:
   earlier rule is within 10 per cent; c20 is within 9 per cent from 10 Mpc/h and 4 to 29 per cent low at 5-10
   Mpc/h (earlier rule: within a few per cent for the pairs nearest the edge, tens to hundreds of per cent off for the
   sparser ones). The two rules cannot be mixed, because the samples must join without a step at the trained edge;
+- the fourth moments about zero m40, m22, m04 keep the earlier continuation (USER DECISION 2026-12-08: the form above was
+  tried for them and is worse than the earlier continuation over other cosmologies, so it is not used). Against pairs of
+  haloes counted in the fiducial boxes, m40 of haloes above 10^14.85 with all partners is 3 to 18 per cent low at 5-60
+  Mpc/h (15 to 18 above 10^15 at 5-10 Mpc/h), and the mean infall around these haloes, earlier continuation too, is 2 to 9
+  per cent too weak in LCDM and F5. A galaxy model built on these tables has fourth moments about zero 2 to 5 per cent low
+  and second moments about zero 0.4 to 1.4 per cent low at 5-20 Mpc/h;
 - c30 and c40, rebuilt with the new m20 and the unchanged m30, m40: against the fiducial boxes neither rule is good for
   continued pairs at 3-10 Mpc/h, and no accuracy is stated for them.
 
@@ -78,7 +84,9 @@ VALIDITY = {
                               "samples (xi 28-30 % low, c20 wrong by tens of per cent); Omega_m outside 0.25-0.35 (the ratio falls with "
                               "rising Omega_m and no term follows it); lg n < -7.38 (the same form, not tested); xi of a pair of two "
                               "continued samples (up to 17 % low at 5-20 Mpc/h at the fiducial models, where the earlier rule "
-                              "is within 10 %); c30 and c40 rebuilt with the new m20 (no accuracy stated)",
+                              "is within 10 %); c30 and c40 rebuilt with the new m20 (no accuracy stated); the fourth moments about zero "
+                              "m40, m22, m04 keep the earlier continuation: m40 of haloes above 10^14.85 is 3-18 % low at 5-60 Mpc/h "
+                              "against pairs of haloes in the fiducial boxes (a galaxy model's fourth moments 2-5 % low at 5-20 Mpc/h)",
     "ratio_held_inside_Mpc_h": R_HELD_BELOW, "tested_from_Mpc_h": R_TESTED_FROM,
     "record": "halobias analysis/threshold_continuation_measured_20261207_v1 (README, simple_fit.md, note_continuation/)",
 }
