@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/haloemu_logo.png" alt="haloemu logo" width="260">
+</p>
+
 # haloemu
 
 Gaussian-process emulators of halo and matter statistics for ΛCDM and
