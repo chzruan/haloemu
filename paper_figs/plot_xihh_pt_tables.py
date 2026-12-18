@@ -8,13 +8,13 @@ The backbone of the density-threshold emulators is
 so that, with the tidal and cubic biases at zero, six entries of the symmetric table T matter: the transforms of
 the terms of the one-loop Lagrangian power spectrum (Chen, Vlah & White 2020, their equation 4.11; the paper's
 equations for P_LPT and its transform).  The figure shows, for one cosmology (default the F5 fiducial), r^2 times
-the term that multiplies each combination of the bias parameters:
-
-- upper panel: the matter term (the first entry of T minus one, multiplying unity), the term in b1L (twice the
-  off-diagonal entry) and the term in b1L^2; and, for one sample (default log10 nbar = -3.00), the full sum xi_PT
-  at the emulated b1 and alpha_0 of the cosmology (black line) with the measured xi_hh of the suite, the mean of
-  its 100 realisations (points), so that the size of the terms can be read against the signal;
-- lower panel: the three terms with the quadratic bias b2L, and the counterterm template C times ten.
+the contribution of each term to xi_PT for one sample (default log10 nbar = -3.00), i.e. the term multiplied by its
+bias parameters at the emulated b1 and alpha_0 of the cosmology: the matter term (the first entry of T minus one),
+the term in b1L (2 b1L T_01), the term in b1L^2, the three terms with b2L together, and the counterterm alpha_0 C.
+These five curves add up to the full xi_PT (black line, checked when drawn), drawn with the measured xi_hh of the
+suite, the mean of its 100 realisations (points).  History: until 2026-12-18 the curves were the terms before
+multiplication by the bias parameters, in two panels (b1L terms above; b2L terms and C times ten below); the
+lower panel was removed and the curves weighted on 2026-12-18, so that they add up to xi_PT.
 
 Nothing is computed: the script reads the tables stored by ptbackbone for the fiducial cosmologies
 (``<data_root>/smallscale/v6/figures/runtime_tables_<FID>.npz``: the unbinned lattice tables ``rl``, ``T``
@@ -106,43 +106,39 @@ def main(argv=None) -> int:
     print(f"sample lg nbar = {lgn:.3f}: b1 = {1 + b1L:.3f}, b2L = {beta[2]:.3f}, alpha0 = {a0:.2f}; "
           "sum / simulations - 1 at " + ", ".join(f"{a:.0f}: {100 * b:+.1f} per cent" for a, b in
                                                  zip(rs[ms][[4, 9, 14, 20, 30]], off[[4, 9, 14, 20, 30]])))
+    # the contribution of each term to xi_PT (2026-12-18): the term times its bias parameters, so that they add up
     upper = [(T[0, 0] - 1.0, r"$1$", PALETTE[0], "-"),
-             (2.0 * T[0, 1], r"$b_1^{\rm L}$", PALETTE[1], "--"),
-             (T[1, 1], r"$(b_1^{\rm L})^2$", C_THIRD, LS_THIRD)]
-    lower = [(2.0 * T[0, 2], r"$b_2^{\rm L}$", PALETTE[0], "-"),
-             (2.0 * T[1, 2], r"$b_1^{\rm L}b_2^{\rm L}$", PALETTE[1], "--"),
-             (T[2, 2], r"$(b_2^{\rm L})^2$", C_THIRD, LS_THIRD),
-             (10.0 * C, r"$\alpha_0$ ($C\times10$)", C_COUNTER, LS_COUNTER)]
+             (2.0 * b1L * T[0, 1], r"$b_1^{\rm L}$", PALETTE[1], "--"),
+             (b1L ** 2 * T[1, 1], r"$(b_1^{\rm L})^2$", C_THIRD, LS_THIRD),
+             (2.0 * beta[2] * (T[0, 2] + b1L * T[1, 2]) + beta[2] ** 2 * T[2, 2], r"$b_2^{\rm L}$ terms", "#edae49", "-"),   # gold, solid: dotted gold is hard to see
+             (a0 * C, r"$\alpha_0 C$", C_COUNTER, LS_COUNTER)]
+    if not np.allclose(sum(y for y, *_ in upper), xi_pt):
+        raise ValueError("the contributions do not add up to xi_PT")
 
     with plt.style.context(HOUSE_STYLE):
-        # the upper panel is the taller one: it carries two legends beside the curves
-        fig, (ax, axl) = plt.subplots(2, 1, figsize=(5.2, 5.9), sharex=True,
-                                      gridspec_kw={"height_ratios": (1.7, 1.0), "hspace": 0.0})
-        for a, terms in ((ax, upper), (axl, lower)):
-            for y, lab, col, ls in terms:
-                a.plot(r, r ** 2 * y, ls=ls, color=col, lw=1.7, label=lab)
-            mixed_axis(a)
-            a.set_ylabel(r"$r^2\,\times$ term $[h^{-2}\,\mathrm{Mpc}^2]$")
-        axl.axhline(0.0, color="k", lw=0.8, zorder=0)       # the lower panel alone: its terms change sign
-        ax.tick_params(labelbottom=False)
-        ax.set_ylim(0, 88)
-        axl.set_ylim(-4.5, 13)
-        terms_legend = ax.legend(loc="upper right", title="term multiplying", title_fontsize=11.5, labelspacing=0.3)
+        # one panel since 2026-12-18 (see the module docstring), as tall as the former upper panel
+        fig, ax = plt.subplots(figsize=(5.2, 4.3))
+        for y, lab, col, ls in upper:
+            ax.plot(r, r ** 2 * y, ls=ls, color=col, lw=1.7, label=lab)
+        mixed_axis(ax)
+        ax.set_ylabel(r"$r^2\xi_{\rm hh}\ [h^{-2}\,\mathrm{Mpc}^2]$")   # (2026-12-18, was "r^2 x term")
+        ax.axhline(0.0, color="k", lw=0.8, zorder=0)       # some contributions change sign
+        ax.set_ylim(-8, 72)
+        terms_legend = ax.legend(loc="upper right", labelspacing=0.3)   # no title (2026-12-18)
         full, = ax.plot(r, r ** 2 * xi_pt, "-", color="k", lw=1.7, zorder=4)
         sim = ax.errorbar(rs[ms], (rs ** 2 * xs)[ms], (rs ** 2 * es)[ms], fmt="o", ms=4.4, mfc="white", mec="k", mew=0.9,
                           ecolor="k", elinewidth=0.8, capsize=0, ls="none", zorder=5)   # white centre, black edge
-        ax.legend([sim, full], ["F5 simulations" if args.fiducial == "F5" else "simulations", r"sum, $\xi_{\rm PT}$"],
-                  loc="upper left", title=rf"$\xi_{{\rm hh}}$, $\log_{{10}}\bar n={lgn:.2f}$", title_fontsize=11.5,
+        ax.legend([sim, full], ["F5 simulations" if args.fiducial == "F5" else "simulations", r"$\xi_{\rm PT}$"],
+                  loc="upper left", title=rf"$\log_{{10}}\bar n={lgn:.2f}$", title_fontsize=11.5,
                   labelspacing=0.3, borderaxespad=0.4)
         ax.add_artist(terms_legend)
-        axl.legend(loc="upper right", labelspacing=0.3)
-        axl.set_xlabel(r"$r\ [h^{-1}\,\mathrm{Mpc}]$")
+        ax.set_xlabel(r"$r\ [h^{-1}\,\mathrm{Mpc}]$")
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
         fig.savefig(args.out, bbox_inches="tight")
         plt.close(fig)
     for r0 in (5.0, 20.0, 50.0, 100.0):
         i = int(np.argmin(np.abs(r - r0)))
-        print(f"r = {r[i]:6.1f}: " + ", ".join(f"{lab} {r[i] ** 2 * y[i]:+.2f}" for y, lab, _, _ in upper + lower))
+        print(f"r = {r[i]:6.1f}: " + ", ".join(f"{lab} {r[i] ** 2 * y[i]:+.2f}" for y, lab, _, _ in upper))
     print(f"[plot-xihh-pt-tables] {args.fiducial}, theta {c['theta']}; wrote {args.out}")
     return 0
 

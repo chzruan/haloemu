@@ -186,7 +186,7 @@ def fig_signal(reg, out_dir, cmap_top="crest", cmap_bottom="flare"):
         ax_r.axhline(1.0, color="k", lw=0.8)
         ax_r.set_ylim(0.78, 1.14)
         ax_r.set_ylabel(r"$r = n(>M)\,/\,n_{\rm T08}(>M)$")
-        ax_r.text(0.04, 0.92, "ratio to the formula", transform=ax_r.transAxes, fontsize=note, bbox=box)
+        # no text labels on the last three panels (2026-12-18): the y-axis labels and the caption say what is drawn
 
         coloured_lines(ax_b, logm, fr["ratio"], fr["theta"][:, 4], norm_fr, cmap_fr, lw=lw)
         for imodel, label, face in ((0, "F5 fiducial", "k"), (-1, "F6 fiducial", "w")):
@@ -196,14 +196,12 @@ def fig_signal(reg, out_dir, cmap_top="crest", cmap_bottom="flare"):
         ax_b.axhline(1.0, color="k", lw=0.8)
         ax_b.set_ylim(0.9, 2.6)
         ax_b.set_ylabel(r"$B = n_{f(R)}(>M)\,/\,n_{\Lambda{\rm CDM}}(>M)$")
-        ax_b.text(0.04, 0.92, r"$f(R)$, seed-paired ratio", transform=ax_b.transAxes, fontsize=note, bbox=box)
-        ax_b.legend(loc="upper left", bbox_to_anchor=(0.0, 0.89))
+        ax_b.legend(loc="upper left")
 
         coloured_lines(ax_q, logm, fr["ratio"] / b_ref, fr["theta"][:, 4], norm_fr, cmap_fr, lw=lw)
         ax_q.axhline(1.0, color="k", lw=0.8)
         ax_q.set_ylim(0.9, 1.13)
         ax_q.set_ylabel(r"$B\,/\,B_{\rm ref}$")
-        ax_q.text(0.04, 0.92, "emulated quotient", transform=ax_q.transAxes, fontsize=note, bbox=box)
 
         for ax in axes.ravel():
             ax.set_xlim(12.45, 14.75)
