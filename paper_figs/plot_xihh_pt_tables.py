@@ -46,6 +46,7 @@ PALETTE = ("#1d4e89", "#20b2aa", "#edae49", "#d1495b")
 # the third term of each panel: rose and dash-dotted, in place of a gold dotted line, which was hard to see on
 # white; the counterterm takes the purple of the paper palette, densely dotted
 C_THIRD, LS_THIRD, C_COUNTER, LS_COUNTER = "#d1495b", "-.", "#6a4c93", (0, (1.0, 1.0))
+R_MIN = 0.5                                     # the smallest data bin is at 0.57 Mpc/h (2026-12-18; was 1.8)
 RS = 40.0                                       # the r axis: logarithmic below RS, linear above (no kink)
 SLOPE = 1.0 / (RS * np.log(10.0))
 
@@ -62,10 +63,10 @@ def _inv(x):
 
 def mixed_axis(ax):
     ax.set_xscale("function", functions=(_fwd, _inv))
-    ax.set_xlim(1.8, 125)
-    ax.set_xticks([2, 5, 10, 40, 80, 120])
-    ax.set_xticklabels(["2", "5", "10", "40", "80", "120"])
-    ax.set_xticks([3, 4, 6, 7, 8, 9, 20, 30, 60, 100], minor=True)
+    ax.set_xlim(R_MIN, 125)
+    ax.set_xticks([0.5, 1, 2, 5, 10, 40, 80, 120])
+    ax.set_xticklabels(["0.5", "1", "2", "5", "10", "40", "80", "120"])
+    ax.set_xticks([0.6, 0.7, 0.8, 0.9, 3, 4, 6, 7, 8, 9, 20, 30, 60, 100], minor=True)
 
 
 def b2_lagrangian(b1L):
@@ -88,7 +89,7 @@ def main(argv=None) -> int:
     r, T, C = c["rl"], c["T"], c["C"]
     if not np.allclose(T, np.swapaxes(T, 0, 1)):
         raise ValueError("the table is not symmetric")
-    m = (r >= 1.8) & (r <= 125.0)
+    m = (r >= R_MIN) & (r <= 125.0)
     r, T, C = r[m], T[:, :, m], C[m]
     # the sample: the emulated b1 and alpha_0 of the cosmology, and the measured xi_hh of the suite
     z = np.load(SUITE.format(fid=args.fiducial))
@@ -100,7 +101,7 @@ def main(argv=None) -> int:
     beta = np.array([1.0, b1L, b2_lagrangian(b1L), 0.0, 0.0])
     xi_pt = np.einsum("a,abr,b->r", beta, T, beta) + a0 * C - 1.0
     rs, xs, es = z["r_all"], z["xi100_all"][pair], z["sig100_all"][pair]
-    ms = (rs >= 1.8) & (rs <= 125.0)
+    ms = (rs >= R_MIN) & (rs <= 125.0)
     with np.errstate(divide="ignore", invalid="ignore"):
         off = np.interp(rs[ms], r, xi_pt) / xs[ms] - 1.0
     print(f"sample lg nbar = {lgn:.3f}: b1 = {1 + b1L:.3f}, b2L = {beta[2]:.3f}, alpha0 = {a0:.2f}; "
