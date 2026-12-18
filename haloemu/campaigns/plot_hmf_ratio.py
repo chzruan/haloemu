@@ -21,7 +21,8 @@ imports from. Nothing is measured or fitted; nothing is written outside
 Figures (vector PDF):
 
 * ``hmf_signal_fRn1.pdf``: the training cosmologies; n(>M), its ratio to the
-  formula, the f(R)/LCDM ratio B and the quotient B / B_ref.
+  formula, the f(R)/LCDM ratio B and the quotient B / B_ref, the last against
+  x = log10(M / M_th), the mass coordinate of the f(R) emulator (2026-12-18).
 * ``hmf_data_vs_emulator_fRn1.pdf``: the emulators against the fiducial
   suites (LCDM, F5, F6; realisations 6-100), with the mass-extrapolation
   above 10^14.7 (drawn in fixed layers, the shaded extrapolated range at the
@@ -74,6 +75,7 @@ C_SHADE = "0.94"          # mass ranges where the emulator is continued, not tra
 HOUSE_STYLE = os.path.join(_HERE, "chz-paper.mplstyle")
 
 from haloemu.properties import hmf_fr_reference  # noqa: E402
+from haloemu.properties.hmf_fr_mass_gp import screening_mass  # noqa: E402
 from haloemu.properties.hmf_reference import cumulative_reference  # noqa: E402
 from haloemu.registry import Registry  # noqa: E402
 
@@ -161,6 +163,9 @@ def fig_signal(reg, out_dir, cmap_top="crest", cmap_bottom="flare"):
     formula = np.stack([cumulative_reference(row[:4], Z, logm) for row in lcdm["theta"]])
     art = reg.load("hmf", "fRn1", Z)
     b_ref = art.strict.reference_ratio(fr["theta"])
+    # the quotient against x = log10(M / M_th), the mass coordinate of the f(R) emulator (2026-12-18), with M_th
+    # from the screening numbers stored with the released emulator
+    x_q = logm[None, :] - screening_mass(fr["theta"], Z, art.strict.screening)[:, None]
     fid_logm, fid_n, _ = load_boxes("LCDM", 0)
     trained = fid_logm <= logm[-1] + 1e-9
 
@@ -198,15 +203,17 @@ def fig_signal(reg, out_dir, cmap_top="crest", cmap_bottom="flare"):
         ax_b.set_ylabel(r"$B = n_{f(R)}(>M)\,/\,n_{\Lambda{\rm CDM}}(>M)$")
         ax_b.legend(loc="upper left")
 
-        coloured_lines(ax_q, logm, fr["ratio"] / b_ref, fr["theta"][:, 4], norm_fr, cmap_fr, lw=lw)
+        ax_q.add_collection(LineCollection([np.column_stack([x, y]) for x, y in zip(x_q, fr["ratio"] / b_ref)],
+                                           colors=cmap_fr(norm_fr(fr["theta"][:, 4])), lw=lw))
         ax_q.axhline(1.0, color="k", lw=0.8)
         ax_q.set_ylim(0.9, 1.13)
         ax_q.set_ylabel(r"$B\,/\,B_{\rm ref}$")
 
-        for ax in axes.ravel():
+        for ax in (ax_n, ax_r, ax_b):
             ax.set_xlim(12.45, 14.75)
-        for ax in axes[1]:
-            ax.set_xlabel(XLABEL)
+        ax_q.set_xlim(x_q.min() - 0.1, x_q.max() + 0.1)
+        ax_b.set_xlabel(XLABEL)
+        ax_q.set_xlabel(r"$x=\log_{10}(M/M_{\rm th})$")
         bar = fig.colorbar(ScalarMappable(norm=norm_om, cmap=cmap_om), ax=list(axes[0]), pad=0.015)
         bar.set_label(r"$\Omega_{\rm m0}$")
         bar = fig.colorbar(ScalarMappable(norm=norm_fr, cmap=cmap_fr), ax=list(axes[1]), pad=0.015)
@@ -219,7 +226,7 @@ def fig_signal(reg, out_dir, cmap_top="crest", cmap_bottom="flare"):
           f"{(lcdm['mean'].max(0) / lcdm['mean'].min(0))[[0, 10, 22]].round(1)}; "
           f"ratio to the formula {ratio.min():.3f}-{ratio.max():.3f}; "
           f"B {fr['ratio'].min():.3f}-{fr['ratio'].max():.3f}; "
-          f"B/B_ref {(fr['ratio'] / b_ref).min():.3f}-{(fr['ratio'] / b_ref).max():.3f}; "
+          f"B/B_ref {(fr['ratio'] / b_ref).min():.3f}-{(fr['ratio'] / b_ref).max():.3f} at x = {x_q.min():.2f} to {x_q.max():.2f}; "
           f"B-1 at 12.5: {100 * (fr['ratio'][:, 0].min() - 1):+.1f} to {100 * (fr['ratio'][:, 0].max() - 1):+.1f} per cent, "
           f"at 14.7: {100 * (fr['ratio'][:, -1].min() - 1):+.1f} to {100 * (fr['ratio'][:, -1].max() - 1):+.1f} per cent")
     print("wrote", out)
