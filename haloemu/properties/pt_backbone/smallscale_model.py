@@ -1,7 +1,9 @@
-# Copied from ptbackbone ptbb/smallscale/model.py (commit 2472e67, sha256 43e5df943c48f407300e1e00887218edda65d62fd247102e6ba6a47a5c011773) for haloemu's pt emulators
-# (haloemu/properties/pt_backbone/smallscale_model.py; the transplant of the table emulator, 2026-11-19). Only the import lines marked below were changed (relative
-# imports inside this subpackage) and ONE function was left out; nothing else was edited. Origin: ptbackbone.
+# Copied from ptbackbone ptbb/smallscale/model.py (commit 2f4448a, sha256 5d2d9762aef16774bacbc5ea68347789fe69b4c6a2ae1d16a80737bb9a8b2b6c) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/smallscale_model.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 2472e67, sha256 43e5df943c48f407300e1e00887218edda65d62fd247102e6ba6a47a5c011773). Only the import lines marked below were changed (relative
+# imports inside this subpackage) and ONE function was left out; nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
 # Left out: emulated_backbone (it reads ptbackbone's repository and halocat's cosmology table; training only).
+# Tables.load reads ptbackbone's stored tables of one simulation (its data root; since this copy at the redshift label `key`): haloemu's
+# predictions never call it.
 """The perturbative pieces: the theory tables (lattice T, C and the linear xi), r^2-weighted bin averages, the backbone refit, and
 the reference xi_ref = w xi_PT + (1 - w) b_i b_j xi_lin on the bins and inside them."""
 from __future__ import annotations
@@ -14,6 +16,7 @@ import numpy as np
 
 from . import thrfit  # haloemu: relative import
 from .pieces import theory_table_dir  # haloemu: relative import (the same function as ptbb/config.py)
+from .redshifts import zdir  # haloemu: relative import (the same function as ptbb/config.py)
 
 
 def quadrature(edges: np.ndarray, npts: int = 41):
@@ -46,8 +49,9 @@ class Tables:
     xlin: np.ndarray
 
     @classmethod
-    def load(cls, data_root: str, gravity: str, imodel: int) -> "Tables":
-        p = os.path.join(data_root, "theory", theory_table_dir(gravity, imodel, "lcdm" if gravity == "LCDM" else "fR"), "z0.25", "lpt_tables.h5")
+    def load(cls, data_root: str, gravity: str, imodel: int, key: float = None) -> "Tables":
+        """The stored tables of a simulated cosmology at the redshift label `key` (default: the one in force, ptbb.config.redshift_key)."""
+        p = os.path.join(data_root, "theory", theory_table_dir(gravity, imodel, "lcdm" if gravity == "LCDM" else "fR"), zdir(key), "lpt_tables.h5")
         with h5py.File(p, "r") as f:
             return cls(f["lattice/r"][...], f["lattice/T/Xi00"][...], f["lattice/CT/Xi00"][...], f["linear/r"][...], f["linear/xi"][...])
 

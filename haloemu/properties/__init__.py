@@ -16,6 +16,9 @@ PROPERTY_MODULES = {
     "b_diff": ("haloemu.properties.bias_differential.plugin", "BDiffProperty"),
     "env_bias_ratio": ("haloemu.properties.env_bias.plugin", "EnvBiasRatioProperty"),
     "hmf": ("haloemu.properties.hmf", "HMFProperty"),
+    # the mass function emulators trained at z = 0.5054, 0.7482, 0.9990 (2026-12-17): ingredients of "hmf" at any
+    # redshift between 0.25 and 1.00 (hmf_redshift.py), not a product of their own
+    "hmf_node": ("haloemu.properties.hmf_redshift", "HMFNodeProperty"),
     "pk_mm": ("haloemu.properties.pk_mm", "PkMMProperty"),
     "xi_mm": ("haloemu.properties.xi_mm", "XiMMProperty"),
     "r_ab": ("haloemu.properties.r_ab", "RAbProperty"),
@@ -110,6 +113,33 @@ PROPERTY_MODULES = {
     # and velocileptors
     "tabemu_pt": ("haloemu.properties.pt_tabemu_property",
                   "TabemuPtProperty"),
+    # the density-threshold emulators at other redshifts (2026-12-19; user's
+    # decisions of that day): b_nbar_pt and xi_hh_nbar_pt answer at any true
+    # redshift from 0.25 to 1.00 (pt_backbone/threshold_redshift.py). These
+    # four labels hold what that needs and are ingredients, not products of
+    # their own: the bias and xi emulators trained at z = 0.5054, 0.7482,
+    # 0.9990 (labels 0.50, 0.75, 1.00), the second LCDM table emulator
+    # (S_8 0.45-0.65, z = 0.25) and the f(R) table emulators of those redshifts
+    "b_nbar_pt_node": ("haloemu.properties.pt_backbone_redshift_property",
+                       "BNbarPtNodeProperty"),
+    "xi_hh_nbar_pt_node": ("haloemu.properties.pt_backbone_redshift_property",
+                           "XiHHNbarPtNodeProperty"),
+    "tabemu_pt_low_s8": ("haloemu.properties.pt_backbone_redshift_property",
+                         "TabemuPtLowS8Property"),
+    "tabemu_pt_node": ("haloemu.properties.pt_backbone_redshift_property",
+                       "TabemuPtNodeProperty"),
+    # the pairwise-velocity emulators of the density-threshold samples at the
+    # trained redshifts 0.5054, 0.7482, 0.9990 (2026-12-21; labels 0.50, 0.75,
+    # 1.00): ingredients of the vel_nbar_pt_* labels at those redshifts
+    # (pt_backbone/velocity_redshift.py); no other redshift is served
+    "vel_nbar_pt_m10_node": ("haloemu.properties.pt_velocity_redshift_property",
+                             "VelNbarPtM10NodeProperty"),
+    "vel_nbar_pt_msum_mdif_node": ("haloemu.properties.pt_velocity_redshift_property",
+                                   "VelNbarPtMsumMdifNodeProperty"),
+    "vel_nbar_pt_m30_m12_node": ("haloemu.properties.pt_velocity_redshift_property",
+                                 "VelNbarPtM30M12NodeProperty"),
+    "vel_nbar_pt_m40_m22_m04_node": ("haloemu.properties.pt_velocity_redshift_property",
+                                     "VelNbarPtM40M22M04NodeProperty"),
     # the plain labels (USER DECISION 2026-11-12): recipes that return the
     # dictionaries of b_nbar_pt and xi_hh_nbar_pt. NOT the density-threshold
     # chain that carried these labels until that day (git tag v0.2.0)

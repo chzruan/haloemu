@@ -6,10 +6,10 @@ only these two pieces of it:
 - ``halocat/velocity_grids.py`` (sha256 7dcc544756e7d48af9ce4acee43f39b2539ed160782887d3e936b3879b213a53): the halo-exclusion edge of the
   density-threshold velocity emulators (``RC_OVER_RVIR``, ``R_MIN_OVER_RC``) and the Bryan & Norman (1998)
   virial radius ``r_vir_bryan_norman``;
-- ``halocat/xi_mm_io.py`` (sha256 1072c94b94929c0421d3363c54ee43765928080d56ea27e171c4983da34f91c4): ``pk_to_xi_mm``, the P(k) -> xi(r) transform of the
+- ``halocat/xi_mm_io.py`` (sha256 e71e4794747991ff74f57f3223f461bf91a4e31483cf1311b55a1199ddb7da23): ``pk_to_xi_mm``, the P(k) -> xi(r) transform of the
   seed correction of ``xi_mm`` at z = 0 (needs ``mcfit``).
 
-Copied verbatim from halocat commit ff1edce; nothing else is changed.
+Copied verbatim from halocat commit edab3bc; nothing else is changed.
 """
 
 from __future__ import annotations

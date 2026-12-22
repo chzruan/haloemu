@@ -9,7 +9,7 @@ caveats.
 
 | Property | Emulated target | Reconstruction |
 |---|---|---|
-| `hmf` | z=0.25 (since 2026-10-01): ratio of the cleaned n(>=M) to the Tinker et al. (2008) formula, weighted PCA of the ratio + per-component GP. z=0: strict weighted log-PCA + per-component GP | z=0.25: ratio times the formula through `HMFRatioRouter`, bounded unless `extrapolate=True`. z=0: bounded strict density through `HMFStrictRouter` |
+| `hmf` | z=0.25 (since 2026-10-01): ratio of the cleaned n(>=M) to the Tinker et al. (2008) formula, weighted PCA of the ratio + per-component GP. z=0: strict weighted log-PCA + per-component GP | z=0.25: ratio times the formula through `HMFRatioRouter`, bounded unless `extrapolate=True`. Any z from 0.25 to 1.00: ln of that ratio, relative to the LCDM fiducial run, interpolated in the scale factor between four trained redshifts (`HMFAtRedshift`). z=0: bounded strict density through `HMFStrictRouter` |
 | `pk_mm` | boost over EH98 linear theory | low-*k* limb **anchored to *P*_lin** below *k* = 0.03 *h*/Mpc, blended to fully-emulated by 0.1 (both redshifts before the seed-corrected retrain; since 2026-10-26 at z = 0.00 only, see below) |
 | `xi_mm` | EH98 ξ_lin + emulated Δξ | signed sum; ξ crosses zero near the BAO |
 | `b_cum` | peak-height *b*(ν) polynomial + residual GP | LCDM-only empirical Tinker-basis continuation above log₁₀*M* = 14; modified gravity stops at its trained edge |

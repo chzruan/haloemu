@@ -1,5 +1,6 @@
 """``vel_massbin_m10``, ``vel_massbin_c20``, ``vel_massbin_c02``: the pairwise velocity moments of haloes in mass bins,
-M(r | M_i, M_j), from the density-threshold PT velocity emulators (LCDM and fRn1, z = 0.25).
+M(r | M_i, M_j), from the density-threshold PT velocity emulators (LCDM and fRn1; z = 0.25 and, since 2026-12-21, any true
+redshift from 0.25 to 1.00: "Other redshifts" below).
 
 USER, 2026-11-20: "write the plan for transplant the velocity mass-bin conversion; then execute in subagents". The velocity
 counterpart of ``xi_hh_massbin``. Design: ``analysis/vel_massbin_plan_20261120_v1/PLAN.md``; comparison with the simulations:
@@ -39,8 +40,8 @@ Layers: the numerics (``shell_quadrature``, ``shell_average``, ``interp_linear``
 plugin classes serve the labels.
 
 Units and conventions: masses as log10 of M in Msun/h (the catalogues' total mass); r in Mpc/h; velocities in km/s (physical
-peculiar velocities at z = 0.25; m10 negative for infall); bins in ascending mass; theta = (Omega_m, h, n_s, S_8[, logf_R0]);
-ONE cosmology per call.
+peculiar velocities at the redshift of the result, z = 0.25 unless another is asked for; m10 negative for infall); bins in
+ascending mass; theta = (Omega_m, h, n_s, S_8[, logf_R0]); ONE cosmology per call.
 
 Status of a cell (bin pair, shell), returned as ``status``:
 
@@ -104,6 +105,35 @@ ANY threshold moment the label is built from holds or clips a corner: ``vel_mass
 by default than ``vel_massbin_m40["m40"]`` (the reviewer's case with edges beyond the trained range: 36 against 12 cells of status
 2); where both have a value they are the same number, and with ``allow_unvalidated=True`` they are equal in every cell. Not
 changed: decide which label to read, and compare ``status`` of the label actually called.
+
+Other redshifts (2026-12-21; record ``analysis/vel_massbin_redshift_20261221_v1/README.md``)
+--------------------------------------------------------------------------------------------
+USER, 2026-12-21: "the mass-bin labels if you need them at the new redshifts". ``reg.predict("vel_massbin_<q>", gravity, z,
+theta, edges=..., allow_unvalidated=...)`` answers at any TRUE redshift z from 0.25 to 1.00 for the thirteen labels and both
+gravity models, as ``xi_hh_massbin`` does since 2026-12-19: the same recipe on the three kinds of labels AT THAT REDSHIFT, the
+threshold velocity labels ``vel_nbar_pt_*`` (the emulators trained at z = 0.5054, 0.7482, 0.9990 within 0.002 of them, the
+interpolation between the four trained redshifts elsewhere), ``xi_hh_nbar_pt`` and ``hmf``. ``convert`` is NOT changed: the
+numbers of a label at a redshift are those of ``convert`` called with the labels loaded at that redshift, bit for bit. The
+labels have no entry of their own at another redshift (``VEL_RECIPES_AT_REDSHIFT`` in :mod:`haloemu.registry` lets them read the
+three labels there). Within the registry's tolerance of 0.25 (above 0.245, to 0.255; z = 0.245 itself is refused) nothing changed: every number and every text.
+Outside 0.25-1.00 the labels raise the error of the threshold labels (``RedshiftNotServed``). What differs away from 0.25:
+
+- the result is passed through :func:`for_redshift`: ``redshift`` is the redshift asked for, ``from_redshifts`` (the trained
+  redshifts used) and ``method`` are added, and ``validity`` carries the record of that redshift: the accuracy measured there
+  (``ACCURACY_REDSHIFT``, not the z = 0.25 text), ``limits`` (``LIMITS_REDSHIFT``), ``mass_function``, the status sentences of
+  ``STATUS_LABELS_REDSHIFT`` and the seed treatment of these redshifts. ``units``, ``definition`` and ``route`` do not name a
+  redshift and are as at z = 0.25. A direct call of ``convert`` with the objects of another redshift returns the same arrays with
+  the z = 0.25 texts: use the labels or ``predict_unregistered``;
+- the mass function is trained from 10^12.5 to 10^14.2 Msun/h there (to 10^14.7 at z = 0.25): its continuation is switched on
+  for a higher edge (``xi_hh_massbin.hmf_trained_max``), a lower edge is refused by the mass function;
+- an edge sparser than the trained samples takes the threshold labels' DEFAULT continuation at that redshift (no keyword is
+  passed and none is taken): m10 and c20 from the ratio measured in the fiducial boxes of each trained redshift, m02 and the
+  third and fourth moments from the rule of z = 0.25; they serve such samples to lg n = -7.378. THE STATUS CODES AND THEIR
+  LIMITS ARE THOSE OF z = 0.25 (``cell_status``, unchanged); what they mean at these redshifts, where the z = 0.25 checks behind
+  status 4 were not repeated, is written in ``LIMITS_REDSHIFT["densities"]``;
+- whatever the threshold labels refuse at these redshifts is refused: ``tables="runtime"`` (``ValueError``), ``return_var``;
+- the step of the threshold labels at z = 0.2558 carries over to bins with an edge beyond the trained samples, and the mass
+  function changes at z = 0.255 (``LIMITS_REDSHIFT["step_at_z0.2558"]``).
 """
 from __future__ import annotations
 
@@ -837,15 +867,188 @@ def convert(vel_arts, xi_art, hmf, theta, *, moment, edges=None, allow_unvalidat
     return out
 
 
+# ---------------------------------------------------------------------------------------------- other redshifts (2026-12-21)
+#: the record of the labels away from z = 0.25
+RECORD_REDSHIFT = "analysis/vel_massbin_redshift_20261221_v1/README.md"
+#: the cosmologies at which accuracy is quoted (those of ``xi_hh_massbin``: the limits the main observations allow)
+ACCURACY_LIMITS = MB.ACCURACY_LIMITS
+#: away from z = 0.25: this recipe, from the cosmology alone, against mass-bin velocity sums measured in the fiducial runs
+#: (ptbackbone scripts/z_massbin_velocity_measure.py and z_massbin_velocity_test.py, 2026-12-21; the numbers are those of
+#: <data_root>/massbin_z/test_velocity.json, printed again by analysis/vel_massbin_redshift_20261221_v1/quoted_numbers.py)
+ACCURACY_REDSHIFT = (
+    "Away from z = 0.25. Quoted only at cosmologies the main observations allow: " + ACCURACY_LIMITS + ". Measured on 2026-12-21 in "
+    "ptbackbone: this conversion, from the cosmology alone (the threshold velocity labels, xi_hh_nbar_pt and hmf at the redshift, with "
+    "allow_unvalidated=True), against the velocity sums of mass bins counted in boxes 6-55 of the LCDM fiducial run at z = 0.529 "
+    "(between two trained redshifts: interpolated emulators; 50 boxes) and 0.748 (50 boxes), in its boxes 6-53 at z = 0.999 (48 boxes) "
+    "and in boxes 6-40 of F5 at z = 0.748 (35 boxes); in effect one test, because the runs share their initial conditions. Bins of "
+    "0.1 dex over 10^12.6-14.4 Msun/h and the "
+    "same bins taken three at a time (0.3 dex), on the first 42 of the 59 shells (0.5-60.9 Mpc/h); cells with fewer than 20 pairs left "
+    "out. Every number is the median of |prediction / measured - 1| in per cent over the cells of a class of bin pairs, INCLUDING the "
+    "noise of the boxes, at 2-5 | 5-20 | 20-60 Mpc/h. Classes by the density of the bins' edges at the cosmology: 'low' bins are denser "
+    "than lg n = -4.2 at their upper edge (lg n = -4.2 lies at 10^13.54, 13.45 and 13.35 Msun/h at the three redshifts), 'high' bins "
+    "are sparser with every edge inside the trained samples (lg n >= -5.542), 'continued' pairs have a bin with an edge beyond the "
+    "trained samples (the threshold labels' continuation). "
+    "Bins of 0.3 dex, LCDM, z = 0.529 / 0.748 / 0.999. m10: two low bins 0.21 | 0.13 | 0.21 / 0.13 | 0.06 | 0.37 / 0.22 | 0.12 | 0.20; "
+    "two high bins 0.58 | 0.51 | 0.50 / 0.34 | 0.26 | 0.33 / 0.49 | 0.47 | 0.35; continued 0.53 | 0.40 | 0.25 / 0.61 | 0.47 | 0.34 / "
+    "0.53 | 0.44 | 0.33. c20: two low bins 1.6 | 0.42 | 0.06 / 0.6 | 0.24 | 0.14 / 1.2 | 0.38 | 0.13; two high bins 9.2 | 1.3 | 0.17 / "
+    "8.1 | 0.8 | 0.22 / 3.7 | 0.8 | 0.15; continued 10.5 | 2.0 | 0.31 / 10.0 | 2.4 | 0.27 / 12.6 | 2.6 | 0.40. c02: two low bins "
+    "1.1 | 0.56 | 0.09 / 0.8 | 0.35 | 0.15 / 1.1 | 0.20 | 0.15; two high bins 5.5 | 1.4 | 0.27 / 2.0 | 0.5 | 0.23 / 1.5 | 0.4 | 0.11; "
+    "continued 6.3 | 1.0 | 0.36 / 3.5 | 1.1 | 0.27 / 5.6 | 1.7 | 0.40. The third and fourth moments about zero (m30, m12, m40, m22, "
+    "m04), range over the five moments and the three redshifts: two low bins 0.8-3.0 | 0.3-1.1 | 0.07-0.53; two high bins 1.5-5.5 | "
+    "0.9-3.5 | 0.3-0.8; continued 2.1-12.4 | 1.2-7.0 | 0.5-1.2. The central forms c30, c12 and c40 of high-mass bins below 5 Mpc/h are "
+    "off by tens of per cent, as at z = 0.25 (small differences of the moments about zero): read m30, m12, m40, m22, m04. "
+    "Bins of 0.1 dex, LCDM, range over the three redshifts. m10: two low bins 0.4-0.5 | 0.2-0.3 | 0.3-0.4, two high bins 1.0-1.3 | "
+    "1.0-1.1 | 0.7-0.8, continued 1.0-1.3 | 0.8-1.1 | 0.7-0.8. c20: two low bins 3.0-3.4 | 0.6-0.7 | 0.1-0.2, two high bins 29-49 | "
+    "4.6-6.8 | 0.6, continued 20-23 | 3.5-5.4 | 0.7-0.9. c02: two low bins 1.8-1.9 | 0.6-1.0 | 0.1-0.2, two high bins 8.7-12.5 | "
+    "2.3-3.7 | 0.5-0.6, continued 6.8-10.2 | 2.4-4.3 | 0.6-1.0. "
+    "F5 at z = 0.748, bins of 0.3 dex. m10: two low bins 0.38 | 0.41 | 1.20 (the F5 m10 emulator is 1.2 per cent small in size at "
+    "20-60 Mpc/h there), two high bins 0.45 | 0.51 | 0.49, continued 0.43 | 0.62 | 0.47. c20: two low bins 2.6 | 0.56 | 0.33, two "
+    "high bins 52 | 7.2 | 0.44 (the F5 c20 emulator of sparse samples at that redshift), continued 23 | 5.4 | 0.8. c02: two low bins "
+    "2.1 | 1.1 | 0.5, two high bins 7.9 | 0.9 | 0.4, continued 6.3 | 1.8 | 0.5. "
+    "Reading: for LCDM the mass bins at these redshifts, the interpolated one included, are about as good as the z = 0.25 statement of "
+    "these labels; F5 at z = 0.748 is worse for c20 of high-mass bins inside 20 Mpc/h and for m10 of low-mass bins at 20-60 Mpc/h, the "
+    "weak points of the threshold emulators there, not of the conversion. NOT TESTED: F6; F5 at any other redshift; separations "
+    "beyond 60.9 Mpc/h and below 2 Mpc/h; mass edges above 10^14.4 Msun/h; other cosmologies (the mass function at the fiducial "
+    "cosmology is built from the same run, so the mass-to-density step is not tested independently); the conversion alone on measured "
+    "threshold samples at these redshifts (it is tested through galaxy samples in analysis/hod_velocity_ptemu_redshift_20261221_v1/). "
+    "The differencing enlarges the errors of the threshold emulators by about n(>= lower edge) / n_bin, returned as 'enlargement'. At "
+    "higher redshift a given mass is a sparser sample (the trained samples end near 10^14.27, 14.14 and 14.00 Msun/h at z = 0.505, "
+    "0.748 and 0.999 at the fiducial cosmology), so the highest default bins meet the continuation sooner.")
+#: the status codes away from z = 0.25: the same codes and the same rules (``cell_status`` is not changed); the sentences say
+#: what the rules rest on at these redshifts, where the z = 0.25 checks named in ``STATUS_LABELS`` were not repeated
+STATUS_LABELS_REDSHIFT = {
+    STATUS_TRAINED: "all four corners on trained samples or between them, r >= 2.12 Mpc/h",
+    STATUS_EXTRAPOLATED: "a corner from a sample sparser than the trained edge (the threshold labels' continuation at this redshift) with "
+                         "lg n >= -6.031, r >= 2.12 Mpc/h (every moment but m10: any r), not marked held or clipped",
+    STATUS_EXTRAPOLATED_GUARDED: "a corner from a sparser sample in a cell where the threshold label marks its continued value held or "
+                                 "clipped (a bound, not a prediction); for m10 also every cell below 2.12 Mpc/h with such a corner",
+    STATUS_SMALL_R: "r < 2.12 Mpc/h, all corners trained (m10: NaN by default; the other moments: served); mass bins were not compared "
+                    "with measurements below 2 Mpc/h at these redshifts",
+    STATUS_CHECKED: "a corner sparser than lg n = -6.031 (-7.38 <= lg n < -6.031), not marked held or clipped (m10: r >= 2.12 Mpc/h): "
+                    "served and marked. The limit -6.031 is that of z = 0.25; at these redshifts it is not the limit of a test (see "
+                    "validity['limits']['densities'])",
+}
+#: what a caller must know away from z = 0.25 beyond the accuracy text; returned as ``validity['limits']``
+LIMITS_REDSHIFT = {
+    "quoted_inside": ACCURACY_LIMITS,
+    "densities": (
+        "the status codes and their limits are those of z = 0.25 (the same rules, not changed); this is what they mean away from "
+        "z = 0.25. An edge sparser than the trained samples (lg n < -5.542; at higher redshift this is a lower mass: about 10^14.27, "
+        "14.14 and 14.00 Msun/h at z = 0.505, 0.748 and 0.999 at the fiducial cosmology) takes the DEFAULT continuation of the threshold "
+        "labels at the redshift asked for (the mass-bin labels take no `continuation` keyword): m10 and c20 are the emulated value of "
+        "the edge pair times a ratio measured in the fiducial LCDM boxes of each trained redshift 0.5054, 0.7482, 0.9990, while m02 "
+        "(= c02) and the third and fourth moments follow the rule of z = 0.25; between two trained redshifts each trained redshift is "
+        "continued first and then interpolated, and the z = 0.25 end is the rule for every moment. The threshold labels serve such "
+        "samples to lg n = -7.378 (the mass-bin labels refuse an edge sparser than -7.38) and say what was tested of them as threshold "
+        "samples in validity['threshold_emulators']. Status 1 against status 4: the limit lg n = -6.031 is the density the continuation "
+        "was tested to at z = 0.25; at these redshifts no test stands behind it. As mass bins, bins with a continued edge were compared "
+        "with measurements for mass edges up to 10^14.4 Msun/h (the 'continued' class of validity['accuracy']: lg n = -5.92, -6.29 and "
+        "-6.76 at that edge at z = 0.529, 0.748 and 0.999 at the fiducial cosmology), so cells of status 4 were inside the test at "
+        "z = 0.748 and 0.999, and a sparser edge was not tested at any redshift: read density_edge_coordinates, not the status alone. "
+        "Status 2: the marks `held` and `clipped` of the threshold call. From z = 0.5054 upwards, with the default continuation, they "
+        "come from the rule, which the third and fourth moments follow (4-72 cells per call in the calls looked at, with one to three "
+        "continued edges); m10 and c20 from the measured ratio, and c02, set none there: the cells where the measured ratio is held at "
+        "its innermost fitted shell (the threshold labels' marks `ratio_held` and `measured_ratio_held`; inside 2.11 Mpc/h at "
+        "z = 0.505, 1.88 Mpc/h at 0.748 and 0.999) are NOT status 2. Between z = 0.2558 and 0.5054 the marks of the rule at the "
+        "z = 0.25 end count too (a mark is set where it is set at either neighbouring trained redshift): 33-44 cells for c20 and the "
+        "central forms that read m10, 3-4 for the other moments, in the same kind of call. For m10 every cell below 2.12 Mpc/h with "
+        "a continued corner is status 2 all the same; for c20 from z = 0.5054 upwards such cells are served with status 1 or 4"),
+    "step_at_z0.2558": (
+        "the threshold velocity labels step at z = 0.2558, where their interpolation takes over from the emulators of z = 0.25, and the "
+        "mass bins step with them. Trained samples: the moments about zero step by 0.005-0.1 per cent (medians at 5-60 Mpc/h). Samples "
+        "sparser than the trained edge: up to z = 0.2558 c20 follows the ratio measured at z = 0.25, from there on the z = 0.25 end of "
+        "the interpolation is the rule for every moment, so c20 of a threshold pair steps by 4.6 (LCDM) and 6.4 (fRn1) per cent for one "
+        "sparser sample and by 18-20 per cent for a pair of two (m20 by 1.5-2 and 9-11 per cent; m10, m02, m30, m40 by 0.01-0.5 per "
+        "cent). A mass bin with an "
+        "edge beyond the trained samples carries this step (the numbers are those of the threshold samples, "
+        "analysis/pt_velocity_redshift_interp_20261221_v1/step_at_z0256.json; the step of mass bins themselves is in the record of "
+        "these labels). A second, smaller step lies at z = 0.255, where the registry stops answering with the labels released at "
+        "z = 0.25: from there on the mass function is that of the redshift asked for (trained to 10^14.2 Msun/h and continued above; "
+        "the one released at z = 0.25 is trained to 10^14.7), so the densities of the mass edges change slightly"),
+    "minimum_separation": (
+        "as at z = 0.25 a threshold pair inside its minimum pair separation counts as zero pairs. The minimum separation uses the "
+        "virial radius at each trained snapshot's own redshift; between two trained redshifts a threshold cell is empty where it is "
+        "inside the minimum separation at either of the two neighbouring trained redshifts"),
+    "refused": (
+        "a redshift outside 0.25-1.00; tables='runtime' and return_var=True (the threshold labels have only the fast theory tables "
+        "and no predictive variance at these redshifts); a cosmology their fast tables do not cover (at z = 1.00 and at every "
+        "interpolated redshift the corner Omega_m above about 0.31 with S_8 within 0.02 of the lower edge 0.65); a lowest edge below "
+        "10^12.5 Msun/h (the mass function) or denser than the densest trained sample; an edge sparser than lg n = -7.38"),
+    "not_tested": (
+        "F6; F5 at any redshift but 0.748; separations beyond 60.9 Mpc/h and below 2 Mpc/h; mass edges above 10^14.4 Msun/h; other "
+        "cosmologies than the fiducial ones; the conversion alone on measured threshold samples at these redshifts; samples sparser "
+        "than the trained edge between z = 0.25 and 0.505, where the default mixes the rule with the measured ratio"),
+    "threshold_emulators": "their own tests and known limits at this redshift: validity['threshold_emulators'][<label>]",
+}
+#: the seed treatment of the three inputs away from z = 0.25
+SEED_TREATMENT_REDSHIFT = (
+    "velocities: the seed-noise correction of each trained redshift on the training data (the threshold velocity emulators; their "
+    "records are in validity['threshold_emulators']); xi: the same (xi_hh_nbar_pt: halocat's release v3.1 at z = 0.25, its plain ratio "
+    "at the other trained redshifts); the mass-to-density map: the mass functions trained on seed-corrected counts (hmf); no correction "
+    "at prediction time; compare with realisations 6-100 of the fiducial runs, never boxes 1-5")
+
+
+def redshift_method(from_redshifts) -> str:
+    """How a result away from z = 0.25 was made, in one sentence."""
+    if len(from_redshifts) == 1:
+        return ("the conversion on the emulators of this redshift (the threshold velocity labels and xi_hh_nbar_pt as trained within 0.002 "
+                "of it: from_redshifts) and the mass function hmf at the redshift asked for")
+    return ("the conversion on the threshold velocity labels and xi_hh_nbar_pt interpolated in the scale factor (monotone piecewise "
+            "cubic, at fixed number density) through the emulators of from_redshifts, and the mass function hmf at the redshift asked for")
+
+
+def for_redshift(out, vel_arts, xi_art, hmf, *, moment):
+    """The result of ``convert`` as the labels return it. With the emulators released at z = 0.25 (they name no trained redshifts):
+    ``out`` itself, untouched. Away from z = 0.25 (the objects the registry gives for that redshift, which carry
+    ``from_redshifts``): a copy with ``from_redshifts`` and ``method`` added and the record of that redshift in ``validity``:
+    ``accuracy`` (``ACCURACY_REDSHIFT`` in place of the z = 0.25 text), ``record``, ``status_labels``
+    (``STATUS_LABELS_REDSHIFT``), ``seed_treatment``, and the new entries ``redshift``, ``from_redshifts``, ``redshift_method``,
+    ``mass_function`` and ``limits`` (``LIMITS_REDSHIFT``). Every other entry of ``validity`` and every array is the recipe's."""
+    from_redshifts = getattr(xi_art, "from_redshifts", None)        # set by the objects that answer away from z = 0.25
+    if from_redshifts is None:
+        return out
+    from_redshifts = [float(z) for z in from_redshifts]
+    for m in needs(moment):
+        other = getattr(vel_arts[m], "from_redshifts", None)
+        if other is None or [float(z) for z in other] != from_redshifts:
+            raise RuntimeError(f"vel_massbin_{moment}: the velocity emulators and xi_hh_nbar_pt do not answer from the same trained "
+                               f"redshifts ({other} and {from_redshifts})")
+    hmf_meta = getattr(hmf, "meta", None) or {}
+    out = dict(out)
+    method = redshift_method(from_redshifts)
+    validity = dict(out["validity"])
+    validity.update({
+        "redshift": float(out["redshift"]), "from_redshifts": list(from_redshifts), "redshift_method": method,
+        "mass_function": {"redshift": float(getattr(hmf, "redshift", out["redshift"])), "representation": hmf_meta.get("representation"),
+                          "trained_log10M_max": MB.hmf_trained_max(hmf), "record": hmf_meta.get("record")},
+        "seed_treatment": SEED_TREATMENT_REDSHIFT,
+        "status_labels": {int(k): v for k, v in STATUS_LABELS_REDSHIFT.items()},
+        "limits": dict(LIMITS_REDSHIFT),
+        "accuracy": ACCURACY_REDSHIFT,
+        "record": RECORD_REDSHIFT,
+    })
+    out["validity"] = validity
+    out.update({"from_redshifts": list(from_redshifts), "method": method})
+    return out
+
+
 def predict_unregistered(registry, gravity, theta, *, moment, redshift=0.25, **kw):
-    """``convert`` on the released emulators of a registry, for use before the labels are in the inventory."""
-    arts = {m: registry.load(SOURCES[moment][m], gravity, redshift) for m in needs(moment)}
-    return convert(arts, registry.load("xi_hh_nbar_pt", gravity, redshift), registry.load("hmf", gravity, redshift), theta,
-                   moment=moment, **kw)
+    """``convert`` on the released emulators of a registry, for use before the labels are in the inventory. Since 2026-12-21 at
+    any true redshift from 0.25 to 1.00, as the labels: away from z = 0.25 the three kinds of labels are loaded at that redshift
+    with the labels' own check of the range (outside it: ``RedshiftNotServed``) and the result carries the record of that
+    redshift (:func:`for_redshift`). At z = 0.25 (within 0.005): as before."""
+    if abs(float(redshift) - 0.25) > 0.005:                        # the range of the labels, with their error
+        load = lambda prop: registry.load_dependency(f"vel_massbin_{moment}", prop, gravity, redshift)   # noqa: E731
+    else:
+        load = lambda prop: registry.load(prop, gravity, redshift)                                        # noqa: E731
+    arts = {m: load(SOURCES[moment][m]) for m in needs(moment)}
+    xi_art, hmf = load("xi_hh_nbar_pt"), load("hmf")
+    return for_redshift(convert(arts, xi_art, hmf, theta, moment=moment, **kw), arts, xi_art, hmf, moment=moment)
 
 
 class _VelMassBinProperty(DerivedProperty):
-    """Shared behaviour of the three labels (see the module text and :func:`convert`)."""
+    """Shared behaviour of the labels (see the module text and :func:`convert`). Served at z = 0.25 and, since 2026-12-21, at
+    any true redshift from 0.25 to 1.00 from the three kinds of labels at that redshift (:func:`for_redshift`)."""
 
     MOMENT = ""
     external_deps = ()
@@ -855,8 +1058,10 @@ class _VelMassBinProperty(DerivedProperty):
         if return_var:
             raise NotImplementedError(f"{self.name} serves no predictive variance (its threshold emulators have none)")
         arts = {m: deps[SOURCES[self.MOMENT][m]] for m in needs(self.MOMENT)}
-        return convert(arts, deps["xi_hh_nbar_pt"], deps["hmf"], theta, moment=self.MOMENT, edges=edges,
-                       allow_unvalidated=allow_unvalidated, threads=threads, seed_debias=seed_debias, tables=tables)
+        out = convert(arts, deps["xi_hh_nbar_pt"], deps["hmf"], theta, moment=self.MOMENT, edges=edges,
+                      allow_unvalidated=allow_unvalidated, threads=threads, seed_debias=seed_debias, tables=tables)
+        # away from z = 0.25 (2026-12-21): the same arrays, with the record of that redshift; at z = 0.25 the result itself
+        return for_redshift(out, arts, deps["xi_hh_nbar_pt"], deps["hmf"], moment=self.MOMENT)
 
 
 class VelMassBinM10Property(_VelMassBinProperty):
@@ -959,4 +1164,6 @@ __all__ = ["VelMassBinM40Property", "VelMassBinM22Property", "VelMassBinM04Prope
            "moments_from_sums", "bins_from_corners", "cell_status", "MOMENTS", "LABELS", "NEEDS", "UNITS", "DEFINITION",
            "DEFAULT_EDGES", "STATUS_LABELS", "STATUS_TRAINED", "STATUS_EXTRAPOLATED", "STATUS_EXTRAPOLATED_GUARDED",
            "STATUS_SMALL_R", "STATUS_CHECKED", "R_SMALL", "LGN_EXTRAP_MIN", "LGN_EXTRAP_VALIDATED", "LGN_EXTRAP_MIN_BY_MOMENT", "SOURCES", "QUAD_POINTS", "INTERPOLATION_VARIABLE", "INTERPOLATION_VARIABLES",
-           "INTERPOLANT", "ACCURACY", "ACCURACY_M10", "ACCURACY_SECOND_GRID59", "ACCURACY_BY_MOMENT", "ZERO_PAIRS_INSIDE"]
+           "INTERPOLANT", "ACCURACY", "ACCURACY_M10", "ACCURACY_SECOND_GRID59", "ACCURACY_BY_MOMENT", "ZERO_PAIRS_INSIDE",
+           "for_redshift", "redshift_method", "ACCURACY_REDSHIFT", "ACCURACY_LIMITS", "RECORD_REDSHIFT", "STATUS_LABELS_REDSHIFT",
+           "LIMITS_REDSHIFT", "SEED_TREATMENT_REDSHIFT"]

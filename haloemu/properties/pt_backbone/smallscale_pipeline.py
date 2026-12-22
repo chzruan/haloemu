@@ -1,8 +1,9 @@
-# Copied from ptbackbone ptbb/smallscale/pipeline.py (commit 60c4046, sha256 d7cb3083e5a5c93eb59542035ffb7899efad4f32c09212a5e47b6b031700b826) for haloemu's pt threshold emulators
-# (haloemu/properties/pt_backbone/smallscale_pipeline.py). Only the import lines marked below were changed (relative
-# imports inside this subpackage) and ONE function was left out; nothing else was edited. Origin: ptbackbone.
+# Copied from ptbackbone ptbb/smallscale/pipeline.py (commit 2f4448a, sha256 907df9ae8bedfef3d05760a8eaab5417df236ab150afe726b2d813579c0d95e3) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/smallscale_pipeline.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 60c4046, sha256 d7cb3083e5a5c93eb59542035ffb7899efad4f32c09212a5e47b6b031700b826). Only the import lines marked below were changed (relative
+# imports inside this subpackage) and ONE function was left out; nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
 # Left out: fit_cosmology (the training fit of one cosmology; it needs ptbb.smallscale.noise and ptbb.smallscale.data, which read
-# halocat's seed-correction record). bin_operators, the only function the predictor uses, is verbatim.
+# halocat's seed-correction record). bin_operators, the only function the predictor uses, is verbatim (and unchanged since the copy this
+# one replaces: ptbackbone changed fit_cosmology only).
 """The fit of one cosmology: the reference, the bin operators, two passes of the penalised fit (the second with the paired scale
 phi from the first), the curve on the bins, at the bin centres and on a fine grid, and the composition with the backbone."""
 from __future__ import annotations

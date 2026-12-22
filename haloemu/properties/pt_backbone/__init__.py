@@ -38,6 +38,43 @@ master 6a0f446), whose trained files are held once by the new label ``vel_nbar_p
 ``vel_nbar_pt_m10``, c02 = m02. The v5 emulators on the 37 shells are kept, byte for byte, as ``vel_nbar_pt_c20_mixed37`` and
 ``vel_nbar_pt_c02_mixed37``.
 
+Since 2026-12-19 ``b_nbar_pt`` and ``xi_hh_nbar_pt`` answer at any true redshift from 0.25 to 1.00 (the threshold labels only;
+ptbackbone's branch xi-z0505-20261217 at commit 2f4448a): near 0.25 the emulators released there, unchanged; at z = 0.5054, 0.7482
+and 0.9990 the emulators trained there (new entries ``b_nbar_pt_node``, ``xi_hh_nbar_pt_node`` at the labels 0.50, 0.75, 1.00); in
+between xi, b1E and alpha0 interpolated in the scale factor through the four (:mod:`.threshold_redshift`, on the copies
+:mod:`.smallscale_zpredict`, :mod:`.smallscale_zinterp`, :mod:`.redshifts`). The fast theory tables of those redshifts: the LCDM
+ones from the z = 0.25 table emulators at a rescaled amplitude, with a second LCDM table emulator for low amplitudes
+(``tabemu_pt_low_s8``), and one f(R) table emulator per redshift (``tabemu_pt_node``; :mod:`.tabemu_redshift`, on the copy
+:mod:`.tabemu_zlcdm`). Seven copied files were copied again (``SOURCE_RECOPIED_20261219``); the z = 0.25 entries were not released
+again and return the numbers they returned before.
+
+Since 2026-12-20 the xi of a sample sparser than the trained edge follows, by default, the ratio measured in the fiducial boxes
+at every redshift from 0.25 to 1.00, not only at z = 0.25: :mod:`.continuation_measured` reads a second table,
+:mod:`.continuation_table_z_v1` (generated in ptbackbone by ``scripts/z_sparse_fit.py``; the trained redshifts 0.5054, 0.7482,
+0.9990, xi only), each trained redshift uses its own table, and between them xi is interpolated in the scale factor as for every
+sample. ``continuation="rule"`` gives ptbackbone's rule, the only one served away from z = 0.25 until then. No emulator file
+changed.
+
+Since 2026-12-21 the sixteen density-threshold velocity labels (``vel_nbar_pt_m10``, the second, third and fourth moments and the
+central forms built from them) also answer at a true redshift within 0.002 of 0.5054, 0.7482 or 0.9990 (user's decisions of that
+day: the three trained redshifts only, the threshold labels only; ptbackbone master at commit 5664a08): the emulators trained there
+are the new entries ``vel_nbar_pt_m10_node``, ``vel_nbar_pt_msum_mdif_node``, ``vel_nbar_pt_m30_m12_node`` and
+``vel_nbar_pt_m40_m22_m04_node`` at the labels 0.50, 0.75, 1.00 (:mod:`.velocity_redshift`). Since later that day (user: "go on
+with the redshift interpolation of the velocity moments") the same labels answer at ANY redshift from 0.25 to 1.00: between the
+trained redshifts every moment about zero is interpolated in the scale factor through the four trained redshifts at fixed number
+density, with the monotone piecewise cubic of ``xi_hh_nbar_pt``, and m_sum, m_dif, c20 and the other central moments are formed
+from the interpolated moments (ptbackbone ``ptbb/velthr/zinterp.py``, copied as :mod:`.zvelthr_zinterp`;
+``VELOCITY_ZINTERP_SOURCE_SHA256``; no emulator file was added). The ``*_mixed37`` labels stay at z = 0.25; the mass-bin
+labels ``vel_massbin_*`` read the threshold labels at the redshift asked for since later that day
+(:mod:`haloemu.properties.vel_massbin`). Samples sparser than the trained edge are served to lg n = -7.378, with m10 and c20 from a
+ratio measured in the fiducial boxes of each redshift by default (at z = 0.25 the measured ratio replaces c20 only: unchanged).
+Ten files were copied from ptbackbone under the names ``zvelthr_*.py`` (``VELOCITY_REDSHIFT_SOURCE_SHA256``): four are new, six are
+the present state of files of which haloemu holds an older copy. Three of the ten and the interpolation file were copied again on
+2026-12-22, after a review found that the measured ratio was applied to an edge-pair c20 that was not positive
+(``VELOCITY_REDSHIFT_SOURCE_RECOPIED_20261222``, ``VELOCITY_ZINTERP_SOURCE_SHA256``; no entry was released again). THE OLDER COPIES WERE LEFT AS THEY ARE (``velthr_predict.py``,
+``velthr_msum_mdif.py``, ``velthr_m3.py``, ``velthr_m3_levels.py``, ``velthr_m4.py``, ``velthr_m4_levels.py``): the z = 0.25 entries
+were released with them and run on them, so no z = 0.25 answer can change; the new redshifts run on the new copies.
+
 Removed on 2026-11-12 (user decision): the mass-bin PT emulators ``xi_hh_pt``, ``vel_pt_m10``, ``vel_pt_c20``,
 ``vel_pt_c02``, ``allhalo_pt`` and the recipe ``xi_hh_pt_combined`` (the transplants of 2026-11-05/06: the modules
 ``evaluate.py``, ``emulators.py``, ``combined.py``), the thr-v1.2 / thr-v1.4 versions of the two threshold labels (the
@@ -303,6 +340,91 @@ TABEMU_TRAINED_SHA256 = {
 }
 
 
+#: the density-threshold emulators at other redshifts (2026-12-19; the user's decisions of that day: "put the new redshifts into
+#: haloemu", the threshold labels only, the fast theory tables included). From ptbackbone's branch xi-z0505-20261217 at commit
+#: REDSHIFT_PTBACKBONE_COMMIT (the files are the same at c56b58f, the next commit, which only adds two unrelated scripts).
+#: REDSHIFT_SOURCE_SHA256: the sha256 of every source file copied on that day -> three new files (the predictor of one new redshift,
+#: any redshift between the trained ones, the LCDM theory inputs at another redshift), the file that holds the redshift table (one
+#: block of ptbb/config.py copied into redshifts.py; REDSHIFT_CONFIG_BLOCK_SHA256 is the sha256 of that block) and the seven files
+#: copied again because ptbackbone changed them since haloemu's copy (SOURCE_RECOPIED_20261219: file -> the sha256 of the copy it
+#: replaces, i.e. the value in SOURCE_SHA256 / TABEMU_SOURCE_SHA256).
+#: SOURCE_SHA256 and TABEMU_SOURCE_SHA256 above are NOT changed: they stay the record of the code the z = 0.25 entries were released
+#: with (those entries were not released again; their numbers are unchanged, which their tests check against the stored references).
+#: For the seven files the copy in the tree is the newer one; each header names both versions. CURRENT_SOURCE_SHA256 is every copied
+#: file of the threshold and table emulators as it is in the tree now: what the entries of the new redshifts record.
+#: Not copied again: ptbb/config.py as a whole (pieces.py holds its function theory_table_dir, which did not change) and the two
+#: velocity files that changed in ptbackbone (ptbb/theory/fk_za.py, ptbb/velthr/predict.py: outside this release)
+REDSHIFT_PTBACKBONE_COMMIT = "2f4448a"
+REDSHIFT_PTBACKBONE_BRANCH = "xi-z0505-20261217"
+REDSHIFT_PTBACKBONE_COMMIT_NOTE = "2f4448a (the files are the same at c56b58f, which only adds two unrelated scripts)"
+REDSHIFT_PTBACKBONE_ROOT = "<data>/ptbackbone"
+REDSHIFT_SOURCE_SHA256 = {
+    "ptbb/smallscale/zpredict.py": "f2803a1bca71fdcb67603f1e3d736437a0acc6c16890c7847ae7577fa4acc66d",
+    "ptbb/smallscale/zinterp.py": "2123a859fefa9477189faafc189a3ed1452b7a227316fac3a56a46e5f67059b8",
+    "ptbb/tabemu/zlcdm.py": "584e5894ebd9a361d8951261f940d009545ff74a35e756d233fac062d5935aad",
+    "ptbb/config.py": "aee2694c596b147220dac5bb30383d5bc58a82981d66d17a5d8a1e903accdc55",
+    "ptbb/tabemu/emulator.py": "700531f1b968e08557bdfd535bc4dff184f31bc57ba7ff296bf926f197bbf104",
+    "ptbb/tabemu/blocks.py": "52e1d448887c0d7b4db26467ea1ec5d8ab69484ae49c5fa0e93b1b2a18e89f6b",
+    "ptbb/tabemu/api.py": "d59ff0ae8a0f6f929c478a954a019a4310a7f9fdf9e4be757b5e99b96d926dec",
+    "ptbb/tabemu/exact.py": "b5449dc0e012ad644768c47ec524cee94c6f50b43cb846597d5ed47e6911b14d",
+    "ptbb/smallscale/emulator.py": "5a3e54beb1681379e0e54d8a730c9d9b545ca62e4a86d405be505dc044ef8de6",
+    "ptbb/smallscale/model.py": "5d2d9762aef16774bacbc5ea68347789fe69b4c6a2ae1d16a80737bb9a8b2b6c",
+    "ptbb/smallscale/pipeline.py": "907df9ae8bedfef3d05760a8eaab5417df236ab150afe726b2d813579c0d95e3",
+}
+REDSHIFT_SOURCE_MODULE = {
+    "ptbb/smallscale/zpredict.py": "smallscale_zpredict.py",
+    "ptbb/smallscale/zinterp.py": "smallscale_zinterp.py",
+    "ptbb/tabemu/zlcdm.py": "tabemu_zlcdm.py",
+    "ptbb/config.py": "redshifts.py",
+    "ptbb/tabemu/emulator.py": "tabemu_emulator.py",
+    "ptbb/tabemu/blocks.py": "tabemu_blocks.py",
+    "ptbb/tabemu/api.py": "tabemu_api.py",
+    "ptbb/tabemu/exact.py": "tabemu_exact.py",
+    "ptbb/smallscale/emulator.py": "smallscale_emulator.py",
+    "ptbb/smallscale/model.py": "smallscale_model.py",
+    "ptbb/smallscale/pipeline.py": "smallscale_pipeline.py",
+}
+REDSHIFT_CONFIG_BLOCK_SHA256 = "94ee4d11b5987783105b66b975b439aae8e7c5cf7b9fe14ed5bc298b9d6878c6"
+SOURCE_RECOPIED_20261219 = {
+    "ptbb/tabemu/emulator.py": "8e85205ecc69d58ff53f8ae7e76ce41df4b498ae50615235e1d3413b2ce4e38a",
+    "ptbb/tabemu/blocks.py": "969c20e4b5dfc9a2308c5520f74031e5c5e96cdcf5edbaa8b76c8b7a3ca18140",
+    "ptbb/tabemu/api.py": "a7aa591c9f2f614ce8bd1feb4338d1b09708cb3c7b0937a012718a14bfee98fb",
+    "ptbb/tabemu/exact.py": "646dbcadf67d4791556fc05bf9f19c30fd7625a0e0d055d2293b02203d8bb1de",
+    "ptbb/smallscale/emulator.py": "7461308e05a874b64d281d8f0899d9a31f2f78e06aac2a046d6c37afb5d7a5d8",
+    "ptbb/smallscale/model.py": "43e5df943c48f407300e1e00887218edda65d62fd247102e6ba6a47a5c011773",
+    "ptbb/smallscale/pipeline.py": "d7cb3083e5a5c93eb59542035ffb7899efad4f32c09212a5e47b6b031700b826",
+}
+#: written for haloemu on 2026-12-19: the classes of the new entries and the objects that answer between the redshifts
+REDSHIFT_WRITTEN_FOR_HALOEMU = ("threshold_redshift.py", "tabemu_redshift.py")
+#: every copied source file of the threshold and table emulators as it is in the tree (ptbb/config.py: the file redshifts.py was
+#: taken from; pieces.py holds one unchanged function of the earlier version)
+CURRENT_SOURCE_SHA256 = {**SOURCE_SHA256, **TABEMU_SOURCE_SHA256, **REDSHIFT_SOURCE_SHA256}
+#: the trained files of the new redshifts (sha256 of the ptbackbone files). Bias: reports/EMU_thr_z<label>/ (0.50: set b); the
+#: small-scale emulators (the f(R) ones trained with F5) and the table emulators under ptbackbone's data root. Copies of the bias
+#: and small-scale files are under haloemu/artifacts/<label>_node/<gravity>/z<label>/source/; the bytes of the table emulator files
+#: are inside the emulator.pkl of tabemu_pt_low_s8/LCDM/z0.25 and tabemu_pt_node/fRn1/z<label> (no second copy)
+REDSHIFT_TRAINED_SHA256 = {
+    "reports/EMU_thr_z0.50b/final_emulator_LCDM.pkl": "673d2aeeda0babd3c4921067d4cdf789d4e16fe69f0ca11bb5a9ad8ccfb9910a",
+    "reports/EMU_thr_z0.50b/final_emulator_fRn1.pkl": "0431b43a130f74a4a12410335f63289a5a8f8ed6bc7dfd9744bc44a253d958be",
+    "reports/EMU_thr_z0.75/final_emulator_LCDM.pkl": "013c013c69df8e622946716a074aab195d512f7f3efdc8626635f89b1935d96f",
+    "reports/EMU_thr_z0.75/final_emulator_fRn1.pkl": "6ec469c3d7aa8597ced9cb44ac0e2f121a38c07309d2fedc1ec6459bd2a2cd21",
+    "reports/EMU_thr_z1.00/final_emulator_LCDM.pkl": "58326db3a62ec982d882d0531e7f0542cd3cde83d4c983f1830f4cbdcbe21f12",
+    "reports/EMU_thr_z1.00/final_emulator_fRn1.pkl": "3d360852ed34c5e66f79424b4db268270120f3c96acf8ed85fcff83f1ff5980d",
+    "<data_root>/smallscale/z0.50b/emulator/emulator_LCDM.npz": "178d6f1bd1d025a83731ec75a1e5a87418f813dd02418e65cdb093c44173b72c",
+    "<data_root>/smallscale/z0.50b/emulator/emulator_fRn1_plusF5.npz": "99287579101d6abe6cc695047c508e7a2784625052a75ec5bce38c9650eb75fe",
+    "<data_root>/smallscale/z0.75/emulator/emulator_LCDM.npz": "5f9680d842242b47862e2aaf63e37a345e626540400fdee06056abbc40a59d3c",
+    "<data_root>/smallscale/z0.75/emulator/emulator_fRn1_plusF5.npz": "6697b3c823515422f1f48eca871a525b80ade4cc6f13c5f9124dcdb042aa7f71",
+    "<data_root>/smallscale/z1.00/emulator/emulator_LCDM.npz": "1d18892224011e6c2ffed5ed2e153e69bcc1a5245e90d32d4770188f1a34b654",
+    "<data_root>/smallscale/z1.00/emulator/emulator_fRn1_plusF5.npz": "4b5ec5ec179e848ac5c503b6e5ecdf563986c3b73444d364e3da7cc2708c0d1c",
+    "<data_root>/tabemu_lowS8/emulator/tabemu_LCDM.npz": "34a65468863806f48b5a4fc32556b56a7d1466a10d45af36d6355b2474c89704",
+    "<data_root>/tabemu_z0.50/emulator/tabemu_fRn1.npz": "cf1af4dc098fc9cac7bfe1a81a65c8f704037f5efe5ccc6d4cbd2812c0bfaa94",
+    "<data_root>/tabemu_z0.75/emulator/tabemu_fRn1.npz": "4c5e939311dd408f9bef31272ad1824b312c47ae0d0461e5c2857599096ddd4e",
+    "<data_root>/tabemu_z1.00/emulator/tabemu_fRn1.npz": "e5be1361a5599cfae0ca8b4ab1ab0afc56ea275b3fcc8125495a0aedd0fa0a4c",
+}
+#: the one sha256 of the two LCDM table emulator files (tabemu, tabemu_lowS8) that each f(R) table emulator of the new redshifts
+#: records and was fitted against (ptbackbone's LCDMAtRedshift.sha256)
+REDSHIFT_LCDM_PAIR_SHA256 = "7b4842d5fc0090ada290d722f17f924b88a43c2b99d856d627e6d20a11f757a7"
+
 #: the second-moment emulators on the 59 grid59 shells (2026-11-27; ptbackbone master 6a0f446): the emulators of
 #: ln[(m20 +- m02) / b^2] ("msum", "mdif", v3-grid59), served by vel_nbar_pt_msum_mdif (the trained files, held once) and read by
 #: vel_nbar_pt_c20 and vel_nbar_pt_c02. The one copied source file (the call path, class MsumMdif) and the haloemu module it went
@@ -402,7 +524,156 @@ M4_TRAINED_SHA256 = {
 }
 M4_TRAINED_FILE = {"LCDM": "emulator.npz", "fRn1": "emulator_fRn1.npz"}
 
-__all__ = ["BNbarPTEmulator", "XiHHNbarPTEmulator", "runtime_threshold_tables", "clear_threshold_cache", "EXTRAP_RULE", "EXTRAPOLATION",
+#: the pairwise-velocity emulators of the density-threshold samples at the redshifts 0.50, 0.75, 1.00 (2026-12-21; the user's
+#: decisions of that day: the three trained redshifts only, the threshold labels only, the files in the repository). From ptbackbone
+#: master at commit VELOCITY_REDSHIFT_PTBACKBONE_COMMIT (a clean tree). VELOCITY_REDSHIFT_SOURCE_SHA256: the ten source files copied
+#: on that day -> their sha256, and VELOCITY_REDSHIFT_SOURCE_MODULE the haloemu module each went into (all named zvelthr_*.py).
+#: Six of them are the present state of files of which haloemu holds an OLDER copy (VELOCITY_REDSHIFT_OLDER_COPY: file -> the
+#: older module, its commit and sha256, i.e. the values in VELOCITY_SOURCE_SHA256, MSUM_MDIF_SOURCE_SHA256, M3_SOURCE_SHA256,
+#: M4_SOURCE_SHA256). The older copies were NOT replaced: the z = 0.25 entries were released with them and run on them, three
+#: existing test files rebuild ptbackbone's file from each and compare its sha256 with the recorded one, and leaving them as they
+#: are means that no z = 0.25 answer can change. The new redshifts run on the new copies only. The other copied files the new
+#: redshifts use (velthr_extrap, velthr_emulator, velthr_model, velthr_settings, thrbias, thrext, tabemu_*, smallscale_*) are the
+#: copies already in the tree; of these ptbb/velthr/model.py and ptbb/velthr/settings.py changed in ptbackbone since haloemu's
+#: copy, in functions the predictions do not call (Tables.load takes the redshift label; the training defaults of a redshift)
+VELOCITY_REDSHIFT_PTBACKBONE_COMMIT = "5664a08"
+VELOCITY_REDSHIFT_PTBACKBONE_BRANCH = "master"
+VELOCITY_REDSHIFT_PTBACKBONE_ROOT = "<data>/ptbackbone"
+VELOCITY_REDSHIFT_SOURCE_SHA256 = {
+    "ptbb/velthr/predict.py": "fbc42a05def4d4d8126d7afeaa9dce032c50239e7afd6c1b7ddd261175093072",
+    "ptbb/velthr/zpredict.py": "02c63db753a6bcadd3fade8f64fa8b2b462e4b8e4eb71a49ea906e68b8d48a23",
+    "ptbb/velthr/zmeasured.py": "97c0d23b1f0f873020e074bbb19e693d6e97007cac0e412fd104d3ba3ad34603",
+    "ptbb/velthr/zcontinuation_table.py": "5c64e0b68b40409c13a118f24c56374984701f6e7ba18f019ab2344deb24adf3",
+    "ptbb/velthr/zcontinuation_record.py": "d7275504103cfc49a763c3eebb3ec428519ecd928130f1a8beef549e1bddaad6",
+    "scripts/vel_msum_mdif_predict.py": "ba2873b63c7f1fe9857b7d5faf9b3e761b84ea69e55b4fb153ed4d98f2e427d1",
+    "scripts/vel_m3_predict.py": "408339f7ca4abd6e8465c820b8eacdab6d32663529ae1a900cbaf58a45c4de1f",
+    "scripts/vel_m3_levels.py": "dcff6e65049b298ca75bce3c12f8a1fad32b33338b025d3bfdd88abbb4028e31",
+    "scripts/vel_m4_predict.py": "25463eabd6dc89d855778cf3c85cb435fb8b2e2cb0c33925edc7c63758332be7",
+    "scripts/vel_m4_levels.py": "9a4f462b1f175a1f439171b952cfbc95c97c7e5256bc9effbcc40cb050d6b355",
+}
+VELOCITY_REDSHIFT_SOURCE_MODULE = {
+    "ptbb/velthr/predict.py": "zvelthr_predict.py",
+    "ptbb/velthr/zpredict.py": "zvelthr_zpredict.py",
+    "ptbb/velthr/zmeasured.py": "zvelthr_zmeasured.py",
+    "ptbb/velthr/zcontinuation_table.py": "zvelthr_zcontinuation_table.py",
+    "ptbb/velthr/zcontinuation_record.py": "zvelthr_zcontinuation_record.py",
+    "scripts/vel_msum_mdif_predict.py": "zvelthr_msum_mdif.py",
+    "scripts/vel_m3_predict.py": "zvelthr_m3.py",
+    "scripts/vel_m3_levels.py": "zvelthr_m3_levels.py",
+    "scripts/vel_m4_predict.py": "zvelthr_m4.py",
+    "scripts/vel_m4_levels.py": "zvelthr_m4_levels.py",
+}
+VELOCITY_REDSHIFT_OLDER_COPY = {
+    "ptbb/velthr/predict.py": {"module": "velthr_predict.py", "commit": "49ffc07", "sha256": "4a5b282e1f716f9a76b4d672834ea4245c183e6c867cf5571a307bf626c0679a"},
+    "scripts/vel_msum_mdif_predict.py": {"module": "velthr_msum_mdif.py", "commit": "6a0f446", "sha256": "6794cda34bf3e2514f811ad8a620eb70eb4b891fe06a3173ed38c4ebd1a016dc"},
+    "scripts/vel_m3_predict.py": {"module": "velthr_m3.py", "commit": "9430c94", "sha256": "fcfd27ac59dae0ee55df89e3d7804794b3ce31fa29216682281eee79b77146fc"},
+    "scripts/vel_m3_levels.py": {"module": "velthr_m3_levels.py", "commit": "9430c94", "sha256": "3ea8843f1bc54e931f1a0e2d11eb68b4131a80f6745f233c8fe278be667aedf6"},
+    "scripts/vel_m4_predict.py": {"module": "velthr_m4.py", "commit": "44238db", "sha256": "05cf81f115b384f74c8c370f420e52497039edc95d2ec4490e52d79f9f77d9bf"},
+    "scripts/vel_m4_levels.py": {"module": "velthr_m4_levels.py", "commit": "44238db", "sha256": "9a9156f43e0d392cc31831a5908d5f06e2dd0b91a0f72534fabc65dbd23ee6ba"},
+}
+#: the two velocity files that changed in ptbackbone since haloemu's copy and were NOT copied again -> their sha256 at 5664a08
+VELOCITY_REDSHIFT_NOT_RECOPIED = {
+    "ptbb/velthr/model.py": "a41e888c67cf3573d3f4efbca5d1b706485301a53daca7dc9fcd1482919210ba",
+    "ptbb/velthr/settings.py": "4bb222b1efde63bf7c7f539e183f9d90c5e895cde392a947e5133400999cb866",
+}
+#: the review of 2026-12-22 (ptbackbone PROGRESS.md of that day): three of the ten files were copied again from ptbackbone master, base
+#: commit VELOCITY_REDSHIFT_RECOPY_BASE_COMMIT with that day's fixes on top -> their sha256 now (each header names it and the sha256
+#: of the copy it replaces, the value in VELOCITY_REDSHIFT_SOURCE_SHA256). What changed: vel_msum_mdif_predict.py, the measured
+#: ratio no longer scales an edge-pair c20 that is not positive (such a cell takes the rule's m20 and is marked
+#: c20_edge_not_positive; before, m20 and m_sum came out negative there); zpredict.py and the generated zcontinuation_record.py,
+#: texts of the validity record only (zcontinuation_record.py is the one generated after ptbackbone's test of the sparser samples
+#: was made again with the fixed code, later that day: two of its numbers changed). VELOCITY_REDSHIFT_SOURCE_SHA256 above is NOT changed: it stays the record of the code the 24
+#: entries were released with and is what their dependency lists name (the entries were not released again; of every answer of
+#: theirs only m20, m_sum, m_dif, c20 and the marks of pairs with a sparser sample changed, in the cells of the new mark).
+#: VELOCITY_REDSHIFT_CURRENT_SOURCE_SHA256: the ten files as they are in the tree. Record:
+#: analysis/pt_velocity_redshift_interp_20261221_v1/recopy_20261222.py, recopy_record_20261222.json
+VELOCITY_REDSHIFT_RECOPY_BASE_COMMIT = "38e754a"
+VELOCITY_REDSHIFT_SOURCE_RECOPIED_20261222 = {
+    "scripts/vel_msum_mdif_predict.py": "f3b8b894c953a2434467c64f06b64a2d9a768122eb19f53864c9c38b44ddd6d9",
+    "ptbb/velthr/zpredict.py": "c7fdaa854f0d1979354d7915e172c66e372ae0a563ac1ff97fbfb9aef913a74b",
+    "ptbb/velthr/zcontinuation_record.py": "6aa6cfe515b54f7ff70dc0b687765e7113c1d5d2770f5a8d51a19b47c026a6d7",
+}
+VELOCITY_REDSHIFT_CURRENT_SOURCE_SHA256 = {**VELOCITY_REDSHIFT_SOURCE_SHA256, **VELOCITY_REDSHIFT_SOURCE_RECOPIED_20261222}
+#: written for haloemu on 2026-12-21: the classes of the new entries and the objects that answer at a trained redshift
+VELOCITY_REDSHIFT_WRITTEN_FOR_HALOEMU = ("velocity_redshift.py",)
+#: the velocity moments between the trained redshifts (2026-12-21, after the release of the trained redshifts): one more file
+#: copied from ptbackbone, ptbb/velthr/zinterp.py -> zvelthr_zinterp.py (class VelAtRedshift, function interpolate_cells). The
+#: copy in the tree is the one of 2026-12-22 (after the review of that day: between the trained redshifts a c20 that is not
+#: positive is returned empty and marked, as haloemu already did; texts): ptbackbone master, base commit
+#: VELOCITY_ZINTERP_PTBACKBONE_HEAD with that day's fixes on top, identified by VELOCITY_ZINTERP_SOURCE_SHA256. The first copy, of
+#: 2026-12-21, was the file with the sha256 VELOCITY_ZINTERP_FIRST_COPY_SHA256 (the file of ptbackbone's commit 38e754a). It imports
+#: `interpolate` from smallscale_zinterp.py, haloemu's existing copy of ptbb/smallscale/zinterp.py (the same file in ptbackbone
+#: on that day: VELOCITY_ZINTERP_INTERPOLATE_SHA256). VELOCITY_ZINTERP_TESTS_SHA256: ptbackbone's test script and unit tests of
+#: the method on 2026-12-21 (not copied; both were extended on 2026-12-22). The layer written for haloemu is in
+#: velocity_redshift.py (VelocityAtRedshift._between)
+VELOCITY_ZINTERP_PTBACKBONE_HEAD = "38e754a"
+VELOCITY_ZINTERP_SOURCE_SHA256 = {"ptbb/velthr/zinterp.py": "ae11cb1210c524b311961dc22b45230ac68e044ad88c1a518b7ca6faabea91bf"}
+VELOCITY_ZINTERP_FIRST_COPY_SHA256 = {"ptbb/velthr/zinterp.py": "ead07bb6db3261091ca3c04205e2ec0b49465e40e5a0f3efc1b9cabc520e7e26"}
+VELOCITY_ZINTERP_SOURCE_MODULE = {"ptbb/velthr/zinterp.py": "zvelthr_zinterp.py"}
+VELOCITY_ZINTERP_INTERPOLATE_SHA256 = {"ptbb/smallscale/zinterp.py": "2123a859fefa9477189faafc189a3ed1452b7a227316fac3a56a46e5f67059b8"}
+VELOCITY_ZINTERP_TESTS_SHA256 = {"scripts/z_vel_interp_test.py": "de45348846c72c7ed332c3eadeec2607c54dcbcf1d1e005709d156bb575d31a6",
+                                 "tests/test_zvel_interp.py": "75967822486078eb7320abf952584e4cad67d4ba8d58eb1016a78fd8fbbf21d6"}
+#: the trained velocity files of the new redshifts (sha256 of the ptbackbone files; '_z0.50b': the served set at the label 0.50).
+#: Their bytes are inside the emulator.pkl of the entry (no second copy under source/). VELOCITY_REDSHIFT_TRAINED_FILE: the file of
+#: each entry and gravity, with {tag} the folder suffix of the redshift label (velocity_redshift.product_tag). The f(R) m10 file is
+#: the one that carries the LCDM emulator's straight-line coefficients (emulator_fRn1_line_lcdm.npz), as at z = 0.25. The bias
+#: files these emulators were trained against are those of b_nbar_pt_node (REDSHIFT_TRAINED_SHA256)
+VELOCITY_REDSHIFT_TRAINED_FILE = {
+    "vel_nbar_pt_m10_node": {
+        "LCDM": "<data_root>/velthr/m10/v6-grid59{tag}/emulator/emulator_LCDM_line.npz",
+        "fRn1": "<data_root>/velthr/m10/v6-grid59{tag}/emulator/emulator_fRn1_line_lcdm.npz"
+    },
+    "vel_nbar_pt_msum_mdif_node": {
+        "LCDM": "<data_root>/velthr/msum_mdif/v3-grid59{tag}/emulator.npz",
+        "fRn1": "<data_root>/velthr/msum_mdif/v3-grid59{tag}/emulator_fRn1.npz"
+    },
+    "vel_nbar_pt_m30_m12_node": {
+        "LCDM": "<data_root>/velthr/m3/v2-grid59{tag}/emulator.npz",
+        "fRn1": "<data_root>/velthr/m3/v2-grid59{tag}/emulator_fRn1.npz"
+    },
+    "vel_nbar_pt_m40_m22_m04_node": {
+        "LCDM": "<data_root>/velthr/m4/v2-grid59{tag}/emulator.npz",
+        "fRn1": "<data_root>/velthr/m4/v2-grid59{tag}/emulator_fRn1.npz"
+    }
+}
+VELOCITY_REDSHIFT_TRAINED_SHA256 = {
+    "<data_root>/velthr/m10/v6-grid59_z0.50b/emulator/emulator_LCDM_line.npz": "ff1ddba9d188ca8625eab2300e99cdeba0f543e748691af5588ea4a8ce56418b",
+    "<data_root>/velthr/m10/v6-grid59_z0.50b/emulator/emulator_fRn1_line_lcdm.npz": "21bc6d619efe0749f833357c7ffa23c6405114dff85be17eb4769bda8b3c6e49",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z0.50b/emulator.npz": "58e489ceabaa9385f7c443fcdc6d528c3d540b67a5965dfe4f46a43a6b90d023",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z0.50b/emulator_fRn1.npz": "44c68bb17b5f6a9dd042786b9e219f2665dda4ea8a99052ab10174464d91c421",
+    "<data_root>/velthr/m3/v2-grid59_z0.50b/emulator.npz": "a6e590e80c849747582c56c3a49a553ecca7b1cce373e6674935e7f281df28e6",
+    "<data_root>/velthr/m3/v2-grid59_z0.50b/emulator_fRn1.npz": "e721a9df7ce9a7dfbcf1fb7653be1252e65138a112c82a114b9d1b0436fd4d87",
+    "<data_root>/velthr/m4/v2-grid59_z0.50b/emulator.npz": "42a41c581ae84add3f7627966bb3386446e6f086b5713dd48ee18ff7dfa773f5",
+    "<data_root>/velthr/m4/v2-grid59_z0.50b/emulator_fRn1.npz": "f34f80a7963f697862130dc7dc0f5d4cc1e9729cc42f4f5c90156ff31b21a626",
+    "<data_root>/velthr/m10/v6-grid59_z0.75/emulator/emulator_LCDM_line.npz": "c243343c934c95698be090bc500c0c4aaa4944cbfed4ce03af3b94c619a17daf",
+    "<data_root>/velthr/m10/v6-grid59_z0.75/emulator/emulator_fRn1_line_lcdm.npz": "8a150d565b349b76baab3930fa13a094b9c2db86cbe6d93119fe888c8782adbf",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z0.75/emulator.npz": "85d59dfa27274e67333ea692f1dd0e0eba1f3052e13adfac5c2e5b3da07f8d92",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z0.75/emulator_fRn1.npz": "a1172b30bf6a68c5121d57a4a70b884c1ddbecf4e62352b1f2e90a6191951198",
+    "<data_root>/velthr/m3/v2-grid59_z0.75/emulator.npz": "8f4dfecb14be22c368724d2399c6db27835f507e623a39d298f6f2f1103ca560",
+    "<data_root>/velthr/m3/v2-grid59_z0.75/emulator_fRn1.npz": "2e2d8c43de49dd17297725afa76ff952a96deb8bcf49aba894f0c2ae3b61dfc8",
+    "<data_root>/velthr/m4/v2-grid59_z0.75/emulator.npz": "d7b73971297c5de91b6bfb27ed76ab0738ed342df1d0d0e46819893e07c03640",
+    "<data_root>/velthr/m4/v2-grid59_z0.75/emulator_fRn1.npz": "d8ae4c28890702336c025f1294371c74642418492fd6558a03157932b2cb3c59",
+    "<data_root>/velthr/m10/v6-grid59_z1.00/emulator/emulator_LCDM_line.npz": "3b55e9cf81d19fb656c82d750bfad47a243921122ba716e184802dc261e2f390",
+    "<data_root>/velthr/m10/v6-grid59_z1.00/emulator/emulator_fRn1_line_lcdm.npz": "dbaab8db61405784f45ddc2cca33672f5c33cc86f83da6bd804bcfa8bf2614ee",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z1.00/emulator.npz": "abec10e836556fec616c28adfe22ecf1f7e60e39514adfa971ddd5aeac9bf715",
+    "<data_root>/velthr/msum_mdif/v3-grid59_z1.00/emulator_fRn1.npz": "dbd6ce6be13ed64f6986f4e8a09e74a9511205b4502d883618aeba82a7f5f5e8",
+    "<data_root>/velthr/m3/v2-grid59_z1.00/emulator.npz": "a2edc9ff5f35c6dd8a3ecb5ef49bb47b63740a1d928ccc1428aac8df2a5f8d04",
+    "<data_root>/velthr/m3/v2-grid59_z1.00/emulator_fRn1.npz": "e5847bb846bc9c5721926c7cf3c344912abb0563436a91b1d312993f746929d1",
+    "<data_root>/velthr/m4/v2-grid59_z1.00/emulator.npz": "75da26032f6e1f132dfb4eefc855477b766a997b04b9d0c3f3cb4f193fc282e5",
+    "<data_root>/velthr/m4/v2-grid59_z1.00/emulator_fRn1.npz": "1ffdd79bda013864ac0dcfbc581bb0f06f809240a019450c1ca98fe5a80893fb",
+}
+
+__all__ = ["VELOCITY_ZINTERP_PTBACKBONE_HEAD", "VELOCITY_ZINTERP_SOURCE_SHA256", "VELOCITY_ZINTERP_SOURCE_MODULE",
+           "VELOCITY_ZINTERP_FIRST_COPY_SHA256", "VELOCITY_REDSHIFT_RECOPY_BASE_COMMIT", "VELOCITY_REDSHIFT_SOURCE_RECOPIED_20261222",
+           "VELOCITY_REDSHIFT_CURRENT_SOURCE_SHA256",
+           "VELOCITY_ZINTERP_INTERPOLATE_SHA256", "VELOCITY_ZINTERP_TESTS_SHA256",
+           "VELOCITY_REDSHIFT_PTBACKBONE_COMMIT", "VELOCITY_REDSHIFT_PTBACKBONE_BRANCH", "VELOCITY_REDSHIFT_PTBACKBONE_ROOT",
+           "VELOCITY_REDSHIFT_SOURCE_SHA256", "VELOCITY_REDSHIFT_SOURCE_MODULE", "VELOCITY_REDSHIFT_OLDER_COPY",
+           "VELOCITY_REDSHIFT_NOT_RECOPIED", "VELOCITY_REDSHIFT_WRITTEN_FOR_HALOEMU", "VELOCITY_REDSHIFT_TRAINED_FILE",
+           "VELOCITY_REDSHIFT_TRAINED_SHA256", "REDSHIFT_PTBACKBONE_COMMIT", "REDSHIFT_PTBACKBONE_BRANCH", "REDSHIFT_PTBACKBONE_COMMIT_NOTE", "REDSHIFT_PTBACKBONE_ROOT",
+           "REDSHIFT_SOURCE_SHA256", "REDSHIFT_SOURCE_MODULE", "REDSHIFT_CONFIG_BLOCK_SHA256", "SOURCE_RECOPIED_20261219",
+           "REDSHIFT_WRITTEN_FOR_HALOEMU", "CURRENT_SOURCE_SHA256", "REDSHIFT_TRAINED_SHA256", "REDSHIFT_LCDM_PAIR_SHA256",
+           "BNbarPTEmulator", "XiHHNbarPTEmulator", "runtime_threshold_tables", "clear_threshold_cache", "EXTRAP_RULE", "EXTRAPOLATION",
            "ACCURACY", "VERSIONS", "LGN_EXTRAP_MIN", "LGN_EXTRAP_VALIDATED", "R_EXTRAP_VALIDATED", "PTBACKBONE_ROOT",
            "PTBACKBONE_DATA_ROOT", "PTBACKBONE_COMMIT", "PTBACKBONE_TAGS", "VERSION_COMMITS", "PREVIOUS_RELEASE", "SOURCE_SHA256",
            "SOURCE_UNCOMMITTED", "SOURCE_RECOPIED_20261115", "SOURCE_MODULE", "TRAINED_SHA256", "TRAINED_SHA256_REPLACED_20261115",

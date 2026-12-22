@@ -77,7 +77,10 @@ histogram at or above each left edge, bounded above by inclusive log10 mass
 the retained prediction intervals in the table. Strict interpolation and
 inversion refuse values outside native support; they do not add a tail.
 Explicit `extrapolate=True` is rejected for strict HMFs; omit the argument
-or pass `False` for bounded interpolation.
+or pass `False` for bounded interpolation. Since 2026-12-17
+`extrapolate="low"` serves the LCDM abundance from 12.5 down to 11, returning
+smoothly to the Tinker et al. (2008) formula (see the
+[ratio guide](hmf-ratio-release.md)).
 Historical raw fine-grid/extrapolation routes retain their 16.5 ceiling and
 serve arbitrary log10 masses from 11 to 16 with `route="extrap"`. They
 require explicit `cleaning="raw"`. Selecting `cleaning="exact"`, or requesting

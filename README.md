@@ -15,20 +15,23 @@ predictions take well under a second.
 
 | Key | Quantity | Gravity | *z* |
 |---|---|---|---|
-| `hmf` | cumulative halo mass function *n*(>*M*) | `LCDM`, `fRn1` | 0, 0.25 |
+| `hmf` | cumulative halo mass function *n*(>*M*) | `LCDM`, `fRn1` | 0, and any from 0.25 to 1.00 |
 | `pk_mm`, `xi_mm` | matter power spectrum *P*(*k*), matter correlation function ξ(*r*) | `LCDM`, `fRn1` | 0, 0.25 |
 | `xi_mm_smallr` | matter ξ(*r*) at 0.35–3.2 Mpc/*h* (used by the halo emulators) | `LCDM`, `fRn1` | 0.25 |
 | `b_cum`, `b_diff` | halo bias above a mass threshold, *b*(>*M*), and in mass bins, *b*(*M*) | `LCDM`, `fRn1` | 0.25 |
 | `r_ab` | cross-correlation coefficient of pairs of mass-threshold samples | `LCDM`, `fRn1` | 0.25 |
 | `env_bias_ratio` | bias of haloes in each environment quartile relative to all haloes of the same mass | `LCDM`, `fRn1` | 0.25 |
 | `halo_dispersion` | internal velocity dispersion of haloes: its median and halo-to-halo scatter against halo mass | `LCDM`, `fRn1` | 0.25 |
-| `b_nbar_pt` (also `b_nbar`) | linear bias of 28 halo samples selected by number density | `LCDM`, `fRn1` | 0.25 |
-| `xi_hh_nbar_pt` (also `xi_hh_nbar`) | halo correlation function of the pairs of those samples | `LCDM`, `fRn1` | 0.25 |
-| `xi_hh_massbin` | halo correlation function in mass bins (converted from the above) | `LCDM`, `fRn1` | 0.25 |
-| `vel_nbar_pt_<moment>` | pairwise velocity moments of the density-selected samples: `m10`, `c20`, `c02`, `m30`, `m12`, `c30`, `c12`, `m40`, `m22`, `m04`, `c40`, `c22`, `c04` | `LCDM`, `fRn1` | 0.25 |
-| `vel_massbin_<moment>` | the same velocity moments in mass bins | `LCDM`, `fRn1` | 0.25 |
+| `b_nbar_pt` (also `b_nbar`) | linear bias of 28 halo samples selected by number density | `LCDM`, `fRn1` | any from 0.25 to 1.00 (`b_nbar`: 0.25) |
+| `xi_hh_nbar_pt` (also `xi_hh_nbar`) | halo correlation function of the pairs of those samples | `LCDM`, `fRn1` | any from 0.25 to 1.00 (`xi_hh_nbar`: 0.25) |
+| `xi_hh_massbin` | halo correlation function in mass bins (converted from the above) | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
+| `vel_nbar_pt_<moment>` | pairwise velocity moments of the density-selected samples: `m10`, `c20`, `c02`, `m30`, `m12`, `c30`, `c12`, `m40`, `m22`, `m04`, `c40`, `c22`, `c04` | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
+| `vel_massbin_<moment>` | the same velocity moments in mass bins | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
 
-`haloemu list` prints every released key. The *f(R)* emulators of the mass
+`haloemu list` prints every released key. Where a key is served at "any"
+redshift from 0.25 to 1.00, pass the redshift itself (for example 0.6): the
+emulators were trained at *z* = 0.254, 0.505, 0.748 and 0.999 and are
+interpolated in between. The *f(R)* emulators of the mass
 function and of matter clustering predict the ratio to ΛCDM and multiply it by
 the ΛCDM emulator. The emulators of the density-selected halo samples
 (`*_pt`) emulate a small-scale correction to a one-loop perturbation-theory
@@ -63,7 +66,7 @@ Predictions outside this range are extrapolations.
 git clone https://github.com/chzruan/haloemu.git
 cd haloemu
 pip install -e .
-haloemu download        # the trained emulator files: one archive of 342 MB
+haloemu download        # the trained emulator files: one archive of 913 MB
 ```
 
 The trained emulator files are not kept in the git repository. `haloemu

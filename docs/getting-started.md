@@ -41,7 +41,8 @@ n = reg.predict("hmf", "LCDM", 0.25, theta)        # shape (1, 23): n(>M)
 
 This HMF call loads the strict default. Confirm
 `reg.load("hmf", "LCDM", 0.25).meta["default_cleaning"] == "strict"` when
-checking a new installation. z=0 strict HMFs are also registered. Use the
+checking a new installation. The mass function is also served at z=0 and at
+[any redshift from 0.25 to 1.00](properties/hmf.md#any-redshift-from-025-to-100). Use the
 current package and restart cached processes; do not select an old campaign
 root. Mass predictions remain within the artifact's native grid. See the
 [HMF guide](hmf-clean-retrain.md) for support and remaining consumer limits.

@@ -29,6 +29,7 @@ th5 = [0.31, 0.677, 0.967, 0.83, -5.0]    # fRn1
 
 ```python
 n   = reg.predict("hmf",   "LCDM", 0.25, th)    # (1, 23)  n(>M), (Mpc/h)^-3
+n6  = reg.predict("hmf",   "LCDM", 0.6, th)     # (1, 18)  hmf at any true redshift from 0.25 to 1.00
 b   = reg.predict("b_cum", "LCDM", 0.25, th)    # (1, 30)  b(>M)   (fRn1: 31)
 pk  = reg.predict("pk_mm", "LCDM", 0.25, th)    # (1, 147) P(k), (Mpc/h)^3
 xi  = reg.predict("xi_mm", "LCDM", 0.25, th)    # (1, 113) xi(r), SIGNED

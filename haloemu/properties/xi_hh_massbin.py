@@ -1,5 +1,5 @@
 """``xi_hh_massbin``: the halo correlation function in mass bins, xi_hh(r | M_i, M_j), from the density-threshold PT
-emulator (LCDM and fRn1, z = 0.25).
+emulator (LCDM and fRn1; z = 0.25 and, since 2026-12-19, any true redshift from 0.25 to 1.00).
 
 USER, 2026-11-13: "now turn to the threshold-to-mass bin conversion of the xi_hh emulator". Design and decisions:
 ``analysis/xi_hh_massbin_plan_20261113_v1/PLAN.md``; comparison with the simulations: ``REPORT.md`` there, summarised
@@ -34,6 +34,31 @@ Status of a cell (bin pair, radius), returned as ``status``:
     3  r < 2.03 Mpc/h with all corners trained: one value per measurement bin, no halo exclusion model
 
 Cells of status 2 and 3 are NaN unless ``allow_unvalidated=True`` (USER DECISION 2026-11-13: NaN by default).
+
+Other redshifts (2026-12-19; record ``analysis/xi_hh_massbin_redshift_20261219_v1/README.md``)
+---------------------------------------------------------------------------------------------
+``reg.predict("xi_hh_massbin", gravity, z, theta, ...)`` answers at any TRUE redshift z from 0.25 to 1.00 with the same
+three steps, on ``hmf``, ``xi_hh_nbar_pt`` and ``b_nbar_pt`` at that same redshift (each of them is served there: the
+emulators trained at z = 0.2538, 0.5054, 0.7482, 0.9990 and an interpolation in the scale factor between them). Within the
+registry's tolerance of 0.25 (0.245 to 0.255) nothing changed: the recipe released at 0.25, every number and every text.
+What differs away from 0.25:
+
+- the mass function is trained to 10^14.2 Msun/h there (10^14.7 at z = 0.25) and from 10^12.5; its continuation is switched
+  on for a higher edge. The limit is read from the mass function in use (``hmf_trained_max``), not from a constant;
+- an edge sparser than the trained samples is continued as at z = 0.25, by the default of ``xi_hh_nbar_pt`` (the recipe
+  passes no ``continuation``): since 2026-12-20 the edge sample's curve times the ratio measured in the fiducial LCDM boxes
+  at each trained redshift (:mod:`haloemu.properties.pt_backbone.continuation_measured`). Until then these redshifts used
+  ptbackbone's rule (the ratio of the linear biases); the accuracy quoted for bins with such an edge was measured again
+  with the measured ratio on 2026-12-20;
+- at higher redshift a given mass is a sparser sample: the trained samples end near 10^14.27, 14.14 and 14.00 Msun/h at
+  z = 0.505, 0.748 and 0.999 at the fiducial cosmology, so the highest default bins meet the extrapolation sooner (the
+  default edges are the same at every redshift);
+- the result has ``redshift`` (the z asked for), ``from_redshifts`` (the trained redshifts used) and ``method``, and its
+  ``validity`` carries the accuracy measured at those redshifts (``ACCURACY_REDSHIFT``), not the z = 0.25 text.
+
+The status codes and their limits are the same at every redshift (the earlier rule for sparser samples was tested to
+lg n = -6.031 at r >= 5 Mpc/h at each trained redshift, and the codes were kept when the measured ratio became the default
+there). Outside 0.25-1.00 the label raises, as the threshold labels do.
 """
 from __future__ import annotations
 
@@ -59,7 +84,8 @@ R_EXTRAP_VALIDATED = 5.0
 LGN_EXTRAP_VALIDATED = -6.031
 #: a density within this distance of a trained level is that level (the emulator's own rule)
 LEVEL_SNAP_DEX = 3e-3
-#: the mass function's trained masses end here; above, its continuation is used (to log10 M = 15.3)
+#: where the trained masses of the mass function end when the mass function does not say (``hmf_trained_max``): the value of
+#: the emulator released at z = 0.25. Above the limit the continuation of the mass function is used (to log10 M = 15.3)
 HMF_NATIVE_MAX = 14.7
 #: measured against boxes 6-100 of the three fiducials (analysis/xi_hh_massbin_plan_20261113_v1/REPORT.md, section 5)
 ACCURACY = (
@@ -79,6 +105,40 @@ ACCURACY = (
     "their noise: no class is offset by more than 0.15 per cent, except the auto of the bin at lg n = -4.2 (+0.3 per "
     "cent; +1 to +1.6 per cent at 30-50 Mpc/h).")
 INTERPOLANT = "bilinear in (lg n_1, lg n_2) of ln(1 + xi), linear in (1 + xi) where a corner is not positive"
+#: the cosmologies at which accuracy is quoted (USER RULE: the limits the main observations allow; the edges of the trained
+#: range are a buffer by design)
+ACCURACY_LIMITS = ("Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| below -4.8 (set from observations; "
+                   "the edges of the trained range are a buffer by design and are not quoted)")
+#: away from z = 0.25: measured on 2026-12-19 against mass bins counted in the fiducial runs (ptbackbone
+#: scripts/z_massbin_measure.py and z_massbin_test.py; analysis/xi_hh_massbin_redshift_20261219_v1/README.md)
+ACCURACY_REDSHIFT = (
+    "Away from z = 0.25. Quoted only at cosmologies the main observations allow: " + ACCURACY_LIMITS + ". Measured on 2026-12-19 "
+    "against mass bins counted in boxes 6-55 of the LCDM fiducial run at z = 0.529 (between two trained redshifts), 0.748 and "
+    "0.999, and of F5 at z = 0.748; in effect one test, because the runs share their initial conditions. The numbers are the rms "
+    "of prediction / measurement - 1 in per cent over the bin pairs of a class, INCLUDING the noise of the 50 boxes (the "
+    "emulators' own error is about as large as that noise: the differences are 1.2-2.2 times the measurement error), at "
+    "2-10 | 10-30 | 30-50 Mpc/h, for bins with all edges inside the trained samples. 'Low' and 'high' bins lie below and above "
+    "the mass where lg n = -4.2 (10^13.54, 13.45 and 13.35 Msun/h at the three redshifts). Bins of 0.1 dex, LCDM: two low bins "
+    "0.7-0.8 | 0.9-1.0 | 1.6-1.8, with mean offsets of -0.2 to -0.5 per cent at 2-30 Mpc/h; one low and one high 1.3-1.5 | "
+    "1.2-1.4 | 2.3-2.6; two high 3.5-3.8 | 2.8-3.0 | 4.1-4.4. Bins of 0.3 dex, LCDM: two low 0.4 | 0.3-0.5 | 0.8-0.9; one low and "
+    "one high 0.5-0.6 | 0.4-0.5 | 1.1-1.4; two high 1.3-1.6 | 0.6-0.9 | 1.3-1.6. F5 at z = 0.748: two low bins are 1.1-1.3 per "
+    "cent low at all r (0.1 dex rms 1.8 | 1.7 | 2.4; 0.3 dex 1.5 | 1.4 | 1.9); one low and one high 1.9 | 1.8 | 3.3; two high "
+    "4.6 | 3.7 | 7.0 (0.1 dex). Bins with an edge from the extrapolation to sparser samples (edges above about 10^14.2-14.3 "
+    "Msun/h at z = 0.53 and 0.75, above 10^14.0 at z = 1), measured again on 2026-12-20 with the ratio measured in the fiducial "
+    "boxes, which such an edge follows since that day as at z = 0.25 (what was tested of that ratio for the threshold samples: "
+    "validity['threshold_emulator']['continuation']): bins of 0.1 dex, with a low bin, mean within 0.8 per cent, rms 2.1-2.9 | "
+    "1.7-2.1 | 3.3-4.0 (1.0-1.9 times the measurement error); two high bins rms 6-9 | 4-6 | 7-9 (1.0-1.9 times the error: "
+    "mostly noise). Bins of 0.3 dex: with a low bin 0.8-1.6 | 0.4-1.1 | 1.6-1.8; two high bins 3.2-4.5 | 0.9-2.7 | 3.4-4.6. With "
+    "the rule served until then (the edge sample's curve times the ratio of the linear biases) the bins of 0.1 dex with a low "
+    "bin had means of -2.4 to +1.4 per cent and rms 2.9-4.9 | 2.2-3.0 | 3.1-4.1. Not measured: other cosmologies (the mass function at "
+    "the fiducial cosmology is built from this same run, so the mass-to-density step is not tested independently); f(R) other "
+    "than F5 at one redshift; separations beyond 50 Mpc/h and below 2 Mpc/h. The conversion alone, applied to the measured "
+    "threshold samples of the same boxes, reproduces the measured bins with mean offsets of 0.2 per cent or less (one class "
+    "+0.4 per cent: two high bins at 30-50 Mpc/h in F5). The differencing enlarges the errors of the threshold emulator by about "
+    "n(>= lower edge) / n_bin, returned as 'enlargement'. At higher redshift a given mass is a sparser sample (the trained "
+    "samples end near 10^14.27, 14.14 and 14.00 Msun/h at z = 0.505, 0.748 and 0.999 at the fiducial cosmology), so the highest "
+    "default bins meet the extrapolation sooner.")
+RECORD_REDSHIFT = "analysis/xi_hh_massbin_redshift_20261219_v1/README.md"
 
 
 # ---------------------------------------------------------------------------------------------- numerics
@@ -174,11 +234,21 @@ def cell_status(edge_extrapolated, edge_lgn, r):
 
 
 # ---------------------------------------------------------------------------------------------- the composition
+def hmf_trained_max(hmf) -> float:
+    """log10 of the highest trained mass of a mass function object [Msun/h]: the last of its ``coord`` (10^14.7 for the
+    emulator released at z = 0.25, 10^14.2 for the mass function between z = 0.25 and 1.00); ``HMF_NATIVE_MAX`` for an
+    object that does not say."""
+    coord = getattr(hmf, "coord", None)
+    if coord is None:
+        return HMF_NATIVE_MAX
+    return float(np.max(np.asarray(coord, dtype=np.float64)))
+
+
 def edge_densities(hmf, theta, edges):
     """lg n(>= M) at the mass edges from the mass function emulator, and whether its continuation above the trained
-    masses was needed."""
+    masses was needed (above the highest trained mass of the mass function in use: ``hmf_trained_max``)."""
     edges = np.asarray(edges, dtype=np.float64)
-    continued = bool(edges[-1] > HMF_NATIVE_MAX + 1e-9)
+    continued = bool(edges[-1] > hmf_trained_max(hmf) + 1e-9)
     n = np.asarray(hmf.predict_mass(np.asarray(theta, dtype=np.float64), edges, **({"extrapolate": True} if continued else {})),
                    dtype=np.float64).reshape(-1)
     if n.shape != edges.shape or np.any(~np.isfinite(n)) or np.any(n <= 0.0) or np.any(np.diff(n) >= 0.0):
@@ -204,7 +274,13 @@ def convert(xi_art, b_art, hmf, theta, *, edges=None, r=None, allow_unvalidated=
     ``xi_floored`` (cells where the mixed difference gave xi < -1; -1 is returned there with ``allow_unvalidated``, and
     none lies at r >= 2.03 Mpc/h at the fiducials), ``enlargement`` [n_bin] = n(>= lower edge) / n_bin, the factor by which
     the differencing enlarges the errors of the threshold emulator in a bin, ``validity``, ``theta``,
-    ``theta_keys``, ``gravity``, ``redshift``, ``route``."""
+    ``theta_keys``, ``gravity``, ``redshift``, ``route``.
+
+    Away from z = 0.25 (the three objects are then those the registry gives for that redshift; see the module text) the
+    dictionary has two more entries, ``from_redshifts`` (the trained redshifts used) and ``method``, ``redshift`` is the
+    redshift asked for, and ``validity`` is the record of that redshift (``validity_at_redshift``). The mass function is
+    trained from 10^12.5 to 10^14.2 Msun/h there: a lower edge is refused by the mass function (``ValueError``), a higher one
+    uses its continuation (to 10^15.3)."""
     theta = np.asarray(theta, dtype=np.float64)
     if theta.ndim == 2 and theta.shape[0] == 1:
         theta = theta[0]
@@ -261,13 +337,71 @@ def convert(xi_art, b_art, hmf, theta, *, edges=None, r=None, allow_unvalidated=
         "record": "analysis/xi_hh_massbin_plan_20261113_v1/REPORT.md",
         "threshold_emulator": inner,
     }
-    return {"r": r_out, "r_edges": None if res.get("r_edges") is None else np.array(res["r_edges"], dtype=np.float64),
-            "kind": res.get("kind"), "bin_edges": edges.copy(), "xi_hh": xi, "status": status, "n_bin": n_bin,
-            "b_bin": bin_mean_bias(np.asarray(b["b1E"], dtype=np.float64), 10.0 ** x_e),
-            "density_edge_coordinates": x_e.copy(), "edge_extrapolated": ext.copy(), "xi_floored": floored,
-            "enlargement": 10.0 ** x_e[:-1] / n_bin,
-            "validity": validity, "theta": theta.copy(), "theta_keys": tuple(xi_art.theta_keys),
-            "gravity": str(xi_art.gravity), "redshift": float(xi_art.redshift), "route": "pt_threshold_massbin"}
+    from_redshifts = getattr(xi_art, "from_redshifts", None)        # set by the objects that answer away from z = 0.25
+    if from_redshifts is not None:                                  # the record of that redshift in place of the z = 0.25 one
+        validity = validity_at_redshift(xi_art, hmf, inner, allow_unvalidated=allow_unvalidated, window=[sparse, dense],
+                                        hmf_continued=hmf_continued, n_extrapolated=int(ext.sum()))
+    out = {"r": r_out, "r_edges": None if res.get("r_edges") is None else np.array(res["r_edges"], dtype=np.float64),
+           "kind": res.get("kind"), "bin_edges": edges.copy(), "xi_hh": xi, "status": status, "n_bin": n_bin,
+           "b_bin": bin_mean_bias(np.asarray(b["b1E"], dtype=np.float64), 10.0 ** x_e),
+           "density_edge_coordinates": x_e.copy(), "edge_extrapolated": ext.copy(), "xi_floored": floored,
+           "enlargement": 10.0 ** x_e[:-1] / n_bin,
+           "validity": validity, "theta": theta.copy(), "theta_keys": tuple(xi_art.theta_keys),
+           "gravity": str(xi_art.gravity), "redshift": float(xi_art.redshift), "route": "pt_threshold_massbin"}
+    if from_redshifts is not None:
+        out.update({"from_redshifts": [float(z) for z in from_redshifts], "method": redshift_method(from_redshifts)})
+    return out
+
+
+def redshift_method(from_redshifts) -> str:
+    """How a result away from z = 0.25 was made, in one sentence."""
+    if len(from_redshifts) == 1:
+        return ("the conversion on the emulators of this redshift (xi_hh_nbar_pt, b_nbar_pt) and the mass function hmf at the "
+                "redshift asked for")
+    return ("the conversion on xi_hh_nbar_pt and b_nbar_pt interpolated in the scale factor (monotone piecewise cubic) through the "
+            "emulators of from_redshifts, and the mass function hmf at the redshift asked for")
+
+
+def validity_at_redshift(xi_art, hmf, inner, *, allow_unvalidated, window, hmf_continued, n_extrapolated) -> dict:
+    """The ``validity`` record of a result away from z = 0.25: the entries of the z = 0.25 record that hold at any redshift,
+    the redshift asked for and the trained redshifts used, and the accuracy measured at the other redshifts
+    (``ACCURACY_REDSHIFT``) in place of the z = 0.25 text. ``inner``: the record of the ``xi_hh_nbar_pt`` result."""
+    from_redshifts = [float(z) for z in xi_art.from_redshifts]
+    hmf_meta = getattr(hmf, "meta", None) or {}
+    return {
+        "method": "mass edges to densities by the mass function; 1 + xi of the threshold pairs at those densities; the four-corner "
+                  "mixed difference of pair counts",
+        "interpolant": INTERPOLANT,
+        "inputs": {"xi": "xi_hh_nbar_pt", "mass_to_density": "hmf", "bias": "b_nbar_pt", "versions": inner.get("versions")},
+        "redshift": float(xi_art.redshift),
+        "from_redshifts": from_redshifts,
+        "redshift_method": redshift_method(from_redshifts),
+        "mass_function": {"redshift": float(getattr(hmf, "redshift", xi_art.redshift)), "representation": hmf_meta.get("representation"),
+                          "trained_log10M_max": hmf_trained_max(hmf), "record": hmf_meta.get("record")},
+        "seed_treatment": "xi and the bias: the seed-noise correction of each trained redshift on the training data (xi_hh_nbar_pt, "
+                          "b_nbar_pt: halocat's release v3.1 at z = 0.25, its plain ratio at the other trained redshifts); the "
+                          "mass-to-density map: the mass functions trained on seed-corrected counts (hmf); no correction at prediction "
+                          "time; compare with realisations 6-100 of the fiducial runs, never boxes 1-5",
+        "status_labels": {int(k): v for k, v in STATUS_LABELS.items()},
+        "unvalidated_cells": "returned" if allow_unvalidated else "NaN (status 2 and 3; pass allow_unvalidated=True for the numbers)",
+        "trained_lg_nbar_window": list(window),
+        "mass_function_continuation_used": hmf_continued,
+        "n_edges_extrapolated": n_extrapolated,
+        "limits": {"quoted_inside": ACCURACY_LIMITS,
+                   "below_2.03": "one value per measurement bin and no halo exclusion model (status 3); not compared with measured "
+                                 "mass bins at these redshifts",
+                   "extrapolation": "edges sparser than the trained samples: the default of xi_hh_nbar_pt, as at z = 0.25: since "
+                                    "2026-12-20 the edge sample's curve times the ratio measured in the fiducial LCDM boxes at each "
+                                    "trained redshift (tested for threshold samples at the fiducial cosmologies, one continued sample "
+                                    "with a trained partner, r >= 3 Mpc/h: validity['threshold_emulator']['continuation']). The status "
+                                    "codes keep the limits of the earlier rule's test (to lg n = -6.031 at r >= 5 Mpc/h), the accuracy "
+                                    "text's numbers for bins with such an edge were measured again with the measured ratio on "
+                                    "2026-12-20",
+                   "known_limits_of_the_threshold_emulators": inner.get("known_limits")},
+        "accuracy": ACCURACY_REDSHIFT,
+        "record": RECORD_REDSHIFT,
+        "threshold_emulator": inner,
+    }
 
 
 def predict_unregistered(registry, gravity, theta, redshift=0.25, **kw):
@@ -293,5 +427,7 @@ class XiHHMassBinProperty(DerivedProperty):
 
 
 __all__ = ["XiHHMassBinProperty", "convert", "predict_unregistered", "interp_pair_density", "mixed_difference",
-           "bin_mean_bias", "cell_status", "edge_densities", "DEFAULT_EDGES", "STATUS_LABELS", "STATUS_TRAINED",
-           "STATUS_EXTRAPOLATED", "STATUS_EXTRAPOLATED_UNVALIDATED", "STATUS_SMALL_R", "INTERPOLANT", "ACCURACY"]
+           "bin_mean_bias", "cell_status", "edge_densities", "hmf_trained_max", "validity_at_redshift", "redshift_method",
+           "DEFAULT_EDGES", "STATUS_LABELS", "STATUS_TRAINED", "STATUS_EXTRAPOLATED", "STATUS_EXTRAPOLATED_UNVALIDATED",
+           "STATUS_SMALL_R", "INTERPOLANT", "ACCURACY", "ACCURACY_REDSHIFT", "ACCURACY_LIMITS", "RECORD_REDSHIFT",
+           "HMF_NATIVE_MAX"]

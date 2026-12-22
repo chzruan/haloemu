@@ -1,6 +1,9 @@
 """The released table emulator ``tabemu_pt`` (LCDM and fRn1, z = 0.25): ptbackbone's emulator of the theory inputs of the
 density-threshold PT emulators (USER 2026-11-19: "transplant the table emulator into haloemu").
 
+The table emulators of the other redshifts (since 2026-12-19: ``tabemu_pt_low_s8``, ``tabemu_pt_node``) are in
+:mod:`.tabemu_redshift`; they build on the class below and do not use the z = 0.25 interface this module puts in use.
+
 Written for haloemu: the thin layer between haloemu's suite of released emulators and the copied ptbackbone code
 (:mod:`.tabemu_emulator`, :mod:`.tabemu_blocks`, :mod:`.tabemu_api`, :mod:`.tabemu_exact`). The algorithm is ptbackbone's; this
 module stores the bytes of ptbackbone's trained file inside haloemu's emulator object, builds ptbackbone's ``Emulator`` from

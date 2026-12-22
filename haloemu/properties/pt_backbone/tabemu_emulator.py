@@ -1,6 +1,8 @@
-# Copied from ptbackbone ptbb/tabemu/emulator.py (commit 2472e67, sha256 8e85205ecc69d58ff53f8ae7e76ce41df4b498ae50615235e1d3413b2ce4e38a) for haloemu's pt emulators
-# (haloemu/properties/pt_backbone/tabemu_emulator.py; the transplant of the table emulator, 2026-11-19). Only the import lines marked below were changed (relative
-# imports inside this subpackage); nothing else was edited. Origin: ptbackbone.
+# Copied from ptbackbone ptbb/tabemu/emulator.py (commit 2f4448a, sha256 700531f1b968e08557bdfd535bc4dff184f31bc57ba7ff296bf926f197bbf104) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/tabemu_emulator.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 2472e67, sha256 8e85205ecc69d58ff53f8ae7e76ce41df4b498ae50615235e1d3413b2ce4e38a). Only the import lines marked below were changed (relative
+# imports inside this subpackage); nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
+# load() gives an f(R) emulator of another redshift (meta z) its LCDM part: here haloemu's subclass of tabemu_zlcdm.LCDMAtRedshift,
+# which reads the released LCDM table emulators (tabemu_redshift.py). The z = 0.25 files (no z in their meta) are read as before.
 """The table emulator: the theory inputs of ptbb.tabemu.exact at any cosmology of the design box in a few milliseconds
 (plan reports/TABEMU_PLAN_20261118.md section 5; report reports/TABEMU_20261118.md part B).
 
@@ -395,7 +397,7 @@ class Emulator:
         if base is not None:
             for name in FROM_LCDM:
                 cv[name] = base[name]
-        out = B.assemble(self.gravity, th, cv, self.grid_out)
+        out = B.assemble(self.gravity, th, cv, self.grid_out, z=self.meta.get("z"))       # None: z = 0.25384 (the files of November 2026)
         if base is not None:
             for q in B.exact.LIN_NAMES:
                 out[f"twin_{q}"] = base[f"lin_{q}"]
@@ -421,7 +423,7 @@ class Emulator:
     def save(self, path: str) -> None:
         import os
         arr = self.to_arrays()
-        if self.lcdm is not None:
+        if self.lcdm is not None and hasattr(self.lcdm, "to_arrays"):       # another redshift: the LCDM part is ptbb.tabemu.zlcdm (load attaches it)
             arr.update(self.lcdm.to_arrays("L:"))
         tmp = path + ".tmp.npz"
         np.savez(tmp, **arr)
@@ -454,6 +456,10 @@ def load(path: str) -> Emulator:
     with np.load(path, allow_pickle=False) as d:
         lcdm = Emulator.from_arrays(d, "L:") if "L:head" in d.files else None
         em = Emulator.from_arrays(d, "", lcdm)
+    if em.gravity == "fRn1" and lcdm is None and em.meta.get("z") is not None:      # an f(R) emulator of another redshift (2026-12-19)
+        from .tabemu_redshift import LCDMAtRedshift  # haloemu: relative import (haloemu's subclass of tabemu_zlcdm.LCDMAtRedshift: the sha256 of the released files)
+        em.lcdm = LCDMAtRedshift(em.meta["z"])
+        assert em.lcdm.sha256() == em.meta["lcdm_sha256"], "the LCDM table emulators are not those this f(R) emulator was fitted against"
     em.path = path
     return em
 

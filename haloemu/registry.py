@@ -22,7 +22,35 @@ registry. (``b_diff`` no longer has any: its n̄ now comes from the in-suite
 cross-check in :mod:`.bias_differential.nbar`.)
 
 Float redshifts are snapped to the nearest registered key within ``Z_TOL`` —
-no exact-float matching.
+no exact-float matching. Three properties are also served between their
+registered redshifts, from z = 0.25 to 1.00, where z is the true redshift:
+``hmf`` (:mod:`haloemu.properties.hmf_redshift`) and, since 2026-12-19, the
+density-threshold labels ``b_nbar_pt`` and ``xi_hh_nbar_pt``
+(:mod:`haloemu.properties.pt_backbone.threshold_redshift`). One recipe built
+on them is served there too, without an entry of its own at those redshifts:
+``xi_hh_massbin`` (the halo correlation function in mass bins: the same recipe
+on the three labels at the redshift asked for; tested against measured mass
+bins on 2026-12-19). The other recipes built on the two threshold labels alone
+(``b_nbar``, ``xi_hh_nbar``) stay at z = 0.25.
+
+Since 2026-12-21 the density-threshold velocity labels (``vel_nbar_pt_m10``
+and the second, third and fourth moments) also answer at any true redshift
+from 0.25 to 1.00
+(:mod:`haloemu.properties.pt_backbone.velocity_redshift`): within 0.002 of
+the trained redshifts 0.5054, 0.7482 and 0.9990 the emulators trained there
+(the entries ``vel_nbar_pt_*_node``), elsewhere the interpolation between the
+four trained redshifts at fixed number density (the method of
+``xi_hh_nbar_pt``, applied to every moment about zero). Outside the range
+they raise. The ``*_mixed37`` labels stay at z = 0.25.
+
+Since later on 2026-12-21 the thirteen mass-bin velocity labels
+``vel_massbin_*`` are served from z = 0.25 to 1.00 too, without an entry of
+their own at those redshifts: the recipe of z = 0.25
+(:func:`haloemu.properties.vel_massbin.convert`, not changed) on the
+threshold velocity labels, ``xi_hh_nbar_pt`` and ``hmf`` at the redshift
+asked for, as ``xi_hh_massbin`` (``VEL_RECIPES_AT_REDSHIFT``; tested against
+measured mass bins on 2026-12-21). Within 0.005 of 0.25 they answer as
+before, in every number and every text.
 """
 
 from __future__ import annotations
@@ -38,6 +66,26 @@ PKG_ROOT = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.environ.get("HALOEMU_ARTIFACTS") or os.path.join(PKG_ROOT, "artifacts")
 DEFAULT_MANIFEST = os.path.join(PKG_ROOT, "manifest.json")
 Z_TOL = 0.005
+#: labels that are also served at a true redshift between their registered ones
+#: (haloemu.properties.pt_backbone.threshold_redshift; ``hmf`` has its own hook)
+PT_THRESHOLD_AT_REDSHIFT = ("b_nbar_pt", "xi_hh_nbar_pt")
+#: recipes built on those labels (and ``hmf``) that are served at the same redshifts, from the ingredients at the redshift
+#: asked for. Every other recipe built on them is refused away from z = 0.25 (``Registry.load_dependency``)
+RECIPES_AT_REDSHIFT = ("xi_hh_massbin",)
+#: the density-threshold velocity labels that also answer at any redshift from 0.25 to 1.00 (the trained redshifts 0.5054, 0.7482,
+#: 0.9990 and the interpolation between the four trained ones), and the labels kept at z = 0.25 that are refused away from it with
+#: a sentence (haloemu.properties.pt_backbone.velocity_redshift)
+VEL_THRESHOLD_AT_REDSHIFT = (
+    "vel_nbar_pt_m10", "vel_nbar_pt_msum_mdif", "vel_nbar_pt_c20", "vel_nbar_pt_c02", "vel_nbar_pt_m30_m12", "vel_nbar_pt_m30",
+    "vel_nbar_pt_m12", "vel_nbar_pt_c30", "vel_nbar_pt_c12", "vel_nbar_pt_m40_m22_m04", "vel_nbar_pt_m40", "vel_nbar_pt_m22",
+    "vel_nbar_pt_m04", "vel_nbar_pt_c40", "vel_nbar_pt_c22", "vel_nbar_pt_c04")
+VEL_THRESHOLD_KEPT_AT_Z025 = ("vel_nbar_pt_m10_mixed37", "vel_nbar_pt_c20_mixed37", "vel_nbar_pt_c02_mixed37")
+#: the recipes built on the threshold velocity labels, ``xi_hh_nbar_pt`` and ``hmf`` that are served at the same redshifts, from
+#: the ingredients at the redshift asked for (2026-12-21): the thirteen mass-bin velocity labels (haloemu.properties.vel_massbin).
+#: Kept apart from ``RECIPES_AT_REDSHIFT``, the recipes on the two threshold labels of the correlation function alone
+VEL_RECIPES_AT_REDSHIFT = (
+    "vel_massbin_m10", "vel_massbin_c20", "vel_massbin_c02", "vel_massbin_m30", "vel_massbin_m12", "vel_massbin_c30", "vel_massbin_c12",
+    "vel_massbin_m40", "vel_massbin_m22", "vel_massbin_m04", "vel_massbin_c40", "vel_massbin_c22", "vel_massbin_c04")
 
 
 class MassPredictionNotSupportedError(TypeError):
@@ -352,6 +400,18 @@ class Registry:
     def load(self, prop: str, gravity: str, z: float):
         """Unpickle (and cache) the trained artifact for one key."""
         z = self._snap_z(prop, gravity, z)
+        if prop == "hmf" and self.entry(prop, gravity, z) is None:
+            between = self._hmf_between(gravity, z)
+            if between is not None:
+                return between
+        if prop in PT_THRESHOLD_AT_REDSHIFT and self.entry(prop, gravity, z) is None:
+            between = self._pt_threshold_between(prop, gravity, z)
+            if between is not None:
+                return between
+        if prop in VEL_THRESHOLD_AT_REDSHIFT + VEL_THRESHOLD_KEPT_AT_Z025 and self.entry(prop, gravity, z) is None:
+            at = self._vel_threshold_at(prop, gravity, z)
+            if at is not None:
+                return at
         k = key(prop, gravity, z)
         if k in self._cache:
             return self._cache[k]
@@ -390,6 +450,52 @@ class Registry:
         self._cache[k] = art
         return art
 
+    def _hmf_between(self, gravity: str, z: float):
+        """The mass function at a redshift without an emulator of its own, or ``None`` if it is not served there."""
+        from .properties import hmf_redshift
+        if (gravity not in hmf_redshift.THETA_KEYS or not hmf_redshift.served_redshift(z)
+                or any(self.entry(hmf_redshift.NODE_PROPERTY, g, label) is None
+                       for g in hmf_redshift.THETA_KEYS for label in (0.50, 0.75, 1.00))):
+            return None
+        shared = self._cache.get("hmf between redshifts")
+        if shared is None:
+            shared = self._cache["hmf between redshifts"] = hmf_redshift.RedshiftInterpolator(self)
+        return hmf_redshift.HMFAtRedshift(shared, gravity, z)
+
+    def _pt_threshold_between(self, prop: str, gravity: str, z: float):
+        """``b_nbar_pt`` / ``xi_hh_nbar_pt`` at a redshift without an emulator released under that label: the object that
+        answers at the true redshift ``z`` (0.25 to 1.00), or ``None`` where the emulators of the redshifts 0.50, 0.75 and
+        1.00 are not released in this registry. A redshift outside the range raises (a ``FileNotFoundError`` that says so)."""
+        from .properties.pt_backbone import threshold_redshift
+        return threshold_redshift.at_redshift(self, prop, gravity, z)
+
+    def _vel_threshold_at(self, prop: str, gravity: str, z: float):
+        """A density-threshold velocity label at a redshift without an emulator released under that label: the object that
+        answers at the true redshift ``z`` (0.25 to 1.00: a trained redshift's own emulator within 0.002 of 0.5054, 0.7482,
+        0.9990, the interpolation between the trained redshifts elsewhere), or ``None`` where the emulators of those
+        redshifts are not released in this registry. A redshift outside the range raises (a ``FileNotFoundError`` that says
+        so), and so do the labels kept at z = 0.25."""
+        from .properties.pt_backbone import velocity_redshift
+        return velocity_redshift.at_redshift(self, prop, gravity, z)
+
+    def _recipe_redshift_served(self, consumer: str, prop: str, gravity: str, z: float) -> None:
+        """Raise the error of the threshold labels, naming the recipe, for a redshift at which a recipe of
+        ``RECIPES_AT_REDSHIFT`` or ``VEL_RECIPES_AT_REDSHIFT`` is not served: outside z = 0.25 to 1.00, the range in which
+        all its ingredients (the threshold labels and ``hmf``) answer. ``prop``: the threshold label being loaded for it.
+        Nothing is raised where the emulators of the other redshifts are not released in this registry: the missing emulator
+        is then reported as it always was."""
+        from .properties import hmf_redshift
+        from .properties.pt_backbone import threshold_redshift
+        if prop in VEL_THRESHOLD_AT_REDSHIFT:
+            from .properties.pt_backbone import velocity_redshift
+            if not velocity_redshift.released(self, prop, gravity):
+                return
+        elif not threshold_redshift.released(self, prop, gravity):
+            return
+        if not (threshold_redshift.served_redshift(z) and hmf_redshift.served_redshift(z)):
+            lo, hi = threshold_redshift.Z_RANGE
+            raise threshold_redshift.RedshiftNotServed(f"{consumer} is served from z = {lo} to {hi} (true redshift), got z = {z}")
+
     def dependency_info(self, consumer: str, prop: str, gravity: str, z: float):
         """The explicit manifest dependency used by a registered recipe.
 
@@ -414,6 +520,27 @@ class Registry:
         ``load('hmf', ...)`` remains the current cleaned default.
         """
         dep = self.dependency_info(consumer, prop, gravity, z) or {}
+        if (prop in PT_THRESHOLD_AT_REDSHIFT and consumer != prop
+                and self.entry(prop, dep.get("gravity", gravity), dep.get("redshift", z)) is None):
+            # the two threshold labels answer at any redshift from 0.25 to 1.00 on their own (2026-12-19); what is built
+            # on them alone (the plain labels) was released and tested at z = 0.25 only. The mass bins of xi_hh and
+            # (2026-12-21) of the velocity moments are the exception: tested against measured mass bins at the other
+            # redshifts, served there
+            if consumer not in RECIPES_AT_REDSHIFT + VEL_RECIPES_AT_REDSHIFT:
+                raise FileNotFoundError(
+                    f"{consumer} is released at z = 0.25 only (asked: z = {z}); between z = 0.25 and 1.00 "
+                    f"{prop} itself is served: Registry.predict({prop!r}, {gravity!r}, z, theta)")
+            self._recipe_redshift_served(consumer, prop, gravity, z)
+        if (prop in VEL_THRESHOLD_AT_REDSHIFT and consumer != prop
+                and self.entry(prop, dep.get("gravity", gravity), dep.get("redshift", z)) is None):
+            # the threshold velocity labels answer at any redshift from 0.25 to 1.00 on their own (2026-12-21). The
+            # mass-bin velocity moments built on them follow since later that day (tested against measured mass bins at
+            # the other redshifts); anything else built on them stays at z = 0.25
+            if consumer not in VEL_RECIPES_AT_REDSHIFT:
+                raise FileNotFoundError(
+                    f"{consumer} is released at z = 0.25 only (asked: z = {z}); between z = 0.25 and 1.00 "
+                    f"{prop} itself is served: Registry.predict({prop!r}, {gravity!r}, z, theta)")
+            self._recipe_redshift_served(consumer, prop, gravity, z)
         art = self.load(prop, dep.get("gravity", gravity), dep.get("redshift", z))
         if dep.get("component") is None:
             return art
@@ -479,7 +606,7 @@ class Registry:
         return self.load(prop, gravity, z).predict(theta, **kw)
 
     def predict_mass(self, prop: str, gravity: str, z: float, theta,
-                     log10M, *, extrapolate: bool | None = None, **kw):
+                     log10M, *, extrapolate: bool | str | None = None, **kw):
         """Predict a mass-coordinate property at arbitrary ``log10M``.
 
         This is the public registry route to the cumulative linear-bias
@@ -578,4 +705,6 @@ class Registry:
             key=lambda e: e["key"])
         self._write_manifest(man)
         self._cache.pop(k, None)
+        if prop in ("hmf", "hmf_node"):
+            self._cache.pop("hmf between redshifts", None)
         return entry

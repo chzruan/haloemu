@@ -9,8 +9,8 @@ reg = get_registry()
 reg.predict(prop, gravity, z, theta, **kw)   # the only call you usually need
 ```
 
-For HMF, these default calls now serve strict at both registered redshifts
-and gravities. Check loaded metadata `default_cleaning` and `default_route`
+For HMF, these default calls serve strict at z = 0 and at any redshift from
+0.25 to 1.00, for both gravities. Check loaded metadata `default_cleaning` and `default_route`
 are `strict`; restart cached processes after installing the updated models.
 Explicit roots select separate registries and may retain old artifacts.
 See [the HMF guide](../hmf-clean-retrain.md) for support and consumer limits.
@@ -55,7 +55,14 @@ Float redshifts are snapped to the nearest registered key within `Z_TOL = 0.005`
   `r_ab`, the bias emulators and the PT threshold emulators are not
   registered at z = 0.
 
-A redshift with no registered emulator within tolerance raises `FileNotFoundError`.
+- **z = 0.50, 0.75, 1.00** — `hmf_node` only: the mass function emulators trained
+  at z = 0.5054, 0.7482 and 0.9990, ingredients of `hmf` (do not call them for
+  predictions).
+
+A redshift with no registered emulator within tolerance raises `FileNotFoundError`,
+with one exception: `hmf` from z = 0.25 to 1.00 is interpolated between its trained
+redshifts (since 2026-12-17). There z is the true redshift and is not snapped; see
+[the HMF page](../properties/hmf.md#any-redshift-from-025-to-100).
 
 ## Two kinds of entry
 

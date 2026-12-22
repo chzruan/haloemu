@@ -6,6 +6,10 @@ cubics; ptbackbone reports/EMU_thr_v23/DECISION_RULE.md) and smallscale-v8 (the 
 with thr-v2.3). The LCDM entries serve the numbers of 2026-11-12: the same bias file and the same small-scale file
 (smallscale-v8's LCDM emulator is v6's, copied byte for byte).
 
+Other redshifts (since 2026-12-19): the two labels also answer at any true redshift from 0.25 to 1.00, through
+:mod:`.threshold_redshift` (emulators trained at z = 0.5054, 0.7482, 0.9990 and an interpolation between the four). Nothing
+in this module changed for that: within 0.005 of z = 0.25 the classes below answer as before.
+
 Written for haloemu: this module is the thin layer between haloemu's suite of released emulators and the copied
 ptbackbone code (:mod:`.thrbias`, :mod:`.thrext`, :mod:`.smallscale_predict` and what they import). It holds no algorithm
 of its own: it stores the trained files inside haloemu's emulator objects, builds ptbackbone's predictor from them
@@ -604,6 +608,37 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         return self._compose(th, as_tables(tables), r=r, lg_nbar=lg_nbar, pairs=pairs, extrapolate=extrapolate, tables_source=tables_source,
                              continuation=continuation)
 
+    def _continuation_table(self):
+        """The redshift label of the table of the measured continuation this emulator uses (:mod:`.continuation_measured`):
+        None, the z = 0.25 table. The emulators of the other trained redshifts give their own label."""
+        return None
+
+    def _measured_xi(self, th, tab, o, *, r, threads=1):
+        """xi [n_pair, R] of ``o``, the predictor's ``predict_levels`` result at ``th`` for the same ``r`` and tables ``tab``,
+        with the measured continuation in the rows of the pairs that have a sample beyond the trained edge. ptbackbone's xi of
+        such a pair is the curve of the pair with that sample replaced by the trained edge, times the ratio of the linear
+        biases (floored at -1): here the same curve times the measured ratio of this emulator's redshift
+        (:func:`.continuation_measured.pair_ln_ratio`). The other rows are returned as they are."""
+        xi, extrapolated = np.asarray(o["xi"], float), np.asarray(o["extrapolated"], bool)
+        if not extrapolated.any():
+            return xi
+        lgn, clipped = np.asarray(o["lg_nbar"], float), np.asarray(o["clipped_level_lg_nbar"], float)
+        pi, pj = np.asarray(o["pair_i"]), np.asarray(o["pair_j"])
+        lgn_tr = self.lg_nbar
+        base = self.predictor().predict(th, r=r, tables=tab, threads=threads)
+        base_xi = np.asarray(base["xi"], float)
+        if base_xi.shape[1] != xi.shape[1]:
+            raise RuntimeError("the trained pairs came back on other separations than the requested samples")
+        row = {(int(a), int(b)): k for k, (a, b) in enumerate(zip(base["pair_i"], base["pair_j"]))}
+        edge = np.array([int(np.argmin(np.abs(lgn_tr - x))) for x in clipped])
+        rows = np.flatnonzero(extrapolated[pi] | extrapolated[pj])
+        base_rows = np.array([row[(min(edge[pi[k]], edge[pj[k]]), max(edge[pi[k]], edge[pj[k]]))] for k in rows])
+        ln_rho = CM.pair_ln_ratio("xi", lgn[pi[rows]], lgn[pj[rows]], np.asarray(o["r"], float), self._continuation_table())
+        xi = xi.copy()
+        with np.errstate(invalid="ignore", over="ignore"):
+            xi[rows] = np.maximum(-1.0, base_xi[base_rows] * np.exp(ln_rho))
+        return xi
+
     def _compose(self, th, tab, *, r, lg_nbar, pairs, extrapolate, tables_source, continuation=None):
         """The dict of ``predict``. ``tab``: the backbone tables, with the CAMB anchor; None: the tables and the anchor's
         linear P(k) from the table emulator in use (ptbackbone's ``XiHH`` with its default source builds both).
@@ -638,20 +673,7 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         xi, ok = np.asarray(o["xi"], float), np.asarray(o["ok"], bool)
         n = lgn.size
         if rule == "measured" and np.any(extrapolated):
-            # ptbackbone's xi of a pair with a continued sample is the curve of the pair with that sample replaced by the trained
-            # edge, times the ratio of the linear biases (floored at -1): here the same curve times the measured ratio
-            base = X.predict(th, r=r, tables=tab)
-            base_xi = np.asarray(base["xi"], float)
-            if base_xi.shape[1] != xi.shape[1]:
-                raise RuntimeError("the trained pairs came back on other separations than the requested samples")
-            row = {(int(a), int(b)): k for k, (a, b) in enumerate(zip(base["pair_i"], base["pair_j"]))}
-            edge = np.array([int(np.argmin(np.abs(lgn_tr - x))) for x in clipped])
-            rows = np.flatnonzero(extrapolated[pi] | extrapolated[pj])
-            base_rows = np.array([row[(min(edge[pi[k]], edge[pj[k]]), max(edge[pi[k]], edge[pj[k]]))] for k in rows])
-            ln_rho = CM.pair_ln_ratio("xi", lgn[pi[rows]], lgn[pj[rows]], np.asarray(o["r"], float))
-            xi = xi.copy()
-            with np.errstate(invalid="ignore", over="ignore"):
-                xi[rows] = np.maximum(-1.0, base_xi[base_rows] * np.exp(ln_rho))
+            xi = self._measured_xi(th, tab, o, r=r)
             ext = dict(ext, replaced_for_xi="continuation=\"measured\": the ratio of the linear biases described here is replaced by the "
                                             "measured ratio of validity[\"continuation\"]; b1E is still the continued bias")
         if pairs is not None:
@@ -666,7 +688,7 @@ class XiHHNbarPTEmulator(_ThresholdPTEmulator):
         cube[pj, pi] = xi
         bins = "edges" in o
         validity = self._validity(extrapolation=ext, tables=tables_source, r_kind="bin averages" if bins else "point values", anchor=source)
-        validity["continuation"] = {"name": rule, **(CM.VALIDITY if rule == "measured" and np.any(extrapolated) else {})}
+        validity["continuation"] = {"name": rule, **(CM.validity(self._continuation_table()) if rule == "measured" and np.any(extrapolated) else {})}
         validity["pairs"] = {"n_pairs": int(pi.size), "n_not_ok": int((~ok).sum()),
                              "convention": "pair_i, pair_j index lg_nbar; all i <= j by default, j the sparser member"}
         # r, r_edges, pair_i and pair_j are COPIES: ptbackbone's predictor returns its own grid arrays, and a caller who

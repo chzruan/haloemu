@@ -57,7 +57,13 @@ instructions "use the Li & Hu form for the low-mass continuation" and "add
 the low-mass continuation into the f(R) emulator and install it", the ratio
 n_fR(>=M) / n_LCDM(>=M) is served below the lowest trained mass, down to
 log10 M = 11, with `ratio_to_lcdm_mass(..., extrapolate=True)` (see Method
-and Use). The abundance itself is still not served below 12.5.
+and Use). The fRn1 abundance itself is still not served below 12.5.
+
+**Low-mass extrapolation of the LCDM mass function, 2026-12-17.** On the
+user's request the LCDM abundance is served from 10^12.5 down to 10^11
+Msun/h, at z=0 and z=0.25, with `extrapolate="low"` (or `"both"`, with the
+high-mass side, at z=0.25). See Method; record
+`analysis/hmf_lcdm_low_mass_extrapolation_20261217_v1/`.
 
 **fRn1, mass in units of the screening mass, 2026-10-02.** On the
 instruction "go ahead with the proper version" the quotient B / B_ref is
@@ -155,6 +161,7 @@ n = reg.predict("hmf", "LCDM", 0.25, theta)                     # 23 thresholds
 n_m = reg.predict_mass("hmf", "LCDM", 0.25, theta, [13.0, 14.0])
 m = art.mass_from_abundance(theta, n_m)
 
+n_lo = reg.predict_mass("hmf", "LCDM", 0.25, theta, [11.0, 12.0], extrapolate="low")   # low-mass extrapolation
 n_hi = reg.predict_mass("hmf", "LCDM", 0.25, theta, [15.0], extrapolate=True)
 m_hi = art.mass_from_abundance(theta, n_hi, extrapolate=True)
 
@@ -230,8 +237,25 @@ Restart Python processes that hold an older emulator in memory.
   `analysis/hmf_slope_join_review_20261019_v1/`): a smoothness choice.
   Inside the window n_fR / n_LCDM differs from `ratio_to_lcdm_mass` by up
   to 0.2 per cent (each file carries its own join). Served only with
-  `extrapolate=True`, up to log10 M = 15.3. No abundance is served below
-  the lowest trained threshold (12.5).
+  `extrapolate=True`, up to log10 M = 15.3.
+- **Low-mass extrapolation, LCDM.** Below M_j = 10^12.5 Msun/h
+  dn/dM = q_j^(M/M_j) (dn/dM)_T08, with q_j the emulator over the formula in
+  dn/dM at M_j (about 0.89-1.16 at z=0 and 0.82-1.27 at z=0.25 in 300 random
+  cosmologies of the trained range), and n(>=M) is n_emu(>=M_j) plus the haloes between M and M_j. It
+  runs down to 10^11 Msun/h, the lower end of the calibration of Tinker et
+  al. (2008). No fitted number, no change at or above M_j; n(>=M) is
+  continuous in value and slope, so dn/dM has no step. Its slope still
+  changes at M_j, where the emulator rises towards low mass because the halo
+  finder over-counts haloes of 200-500 particles. The departure from the
+  formula fades in proportion to the mass, so that this excess is not carried
+  to all lower masses. No measurement tests this part; if the true
+  mass function stays at the level of the emulator at 10^13.0-10^13.4, n(>=M)
+  here is 6-12 per cent too high at 10^12 and 10-12 per cent at 10^11
+  (Omega_m 0.20-0.40).
+  Served with `extrapolate="low"` or `"both"` only; the rule is in the code
+  (`haloemu/properties/hmf_low_mass.py`), the emulator files are unchanged,
+  and their stored route description still reads "below_native_support:
+  never served".
 - **Low-mass continuation of the fRn1/LCDM ratio.** Below M_j = 10^12.5
   the differential mass function follows the Li & Hu (2011) form, which is
   the screening reference above with its fitted numbers: the linear f(R)

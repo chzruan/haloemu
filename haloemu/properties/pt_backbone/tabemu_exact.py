@@ -1,9 +1,9 @@
-# Copied from ptbackbone ptbb/tabemu/exact.py (commit 2472e67, sha256 646dbcadf67d4791556fc05bf9f19c30fd7625a0e0d055d2293b02203d8bb1de) for haloemu's pt emulators
-# (haloemu/properties/pt_backbone/tabemu_exact.py; the transplant of the table emulator, 2026-11-19). Only the import lines marked below were changed (relative
-# imports inside this subpackage) and THREE functions were left out; nothing else was edited. Origin: ptbackbone.
-# Left out: theory_inputs (the exact path: CAMB, velocileptors, the f(k) pieces; haloemu's run-time path is its own, in threshold.py
-# and velocity.py), and _plain and save, which only it and the training campaign use. The constants, load, check, anchor and twin
-# are verbatim.
+# Copied from ptbackbone ptbb/tabemu/exact.py (commit 2f4448a, sha256 b5449dc0e012ad644768c47ec524cee94c6f50b43cb846597d5ed47e6911b14d) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/tabemu_exact.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 2472e67, sha256 646dbcadf67d4791556fc05bf9f19c30fd7625a0e0d055d2293b02203d8bb1de). Only the import lines marked below were changed (relative
+# imports inside this subpackage) and THREE functions were left out; nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
+# Left out: theory_inputs (the exact path: CAMB, velocileptors, the f(k) pieces; haloemu's run-time path is its own, in threshold.py,
+# threshold_redshift.py and velocity.py), and _plain and save, which only it and the training campaign use. The constants, load, check,
+# anchor and twin are verbatim.
 """The exact theory inputs of one cosmology: everything the PT-backbone emulators (the threshold bias thr-v2.x, the xi_hh emulator
 ptbb.smallscale.predict.XiHH, the velocity emulators ptbb.velthr.predict.VelThr v5) need from linear theory and LPT at theta, from
 the existing run-time functions only (plan reports/TABEMU_PLAN_20261118.md, section 3). It is the truth the table emulator is

@@ -1,0 +1,123 @@
+{
+ "made_by": "analysis/pt_velocity_redshift_release_20261221_v1/ptbb_reference.py and make_test_reference_20261222.py",
+ "created": "2026-12-22 09:37:11",
+ "host": "<host>",
+ "ptbackbone": {
+  "root": "<data>/ptbackbone",
+  "git_head": "38e754a63770f221d1e4c71654334f406fcef079",
+  "git_branch": "master",
+  "git_dirty_tracked": [
+   "M PROGRESS.md",
+   " M ptbb/velthr/zcontinuation_record.py",
+   " M ptbb/velthr/zinterp.py",
+   " M ptbb/velthr/zpredict.py",
+   " M reports/HANDOFF_haloemu_integration.md",
+   " M scripts/vel_msum_mdif_predict.py",
+   " M scripts/z_vel_interp_test.py",
+   " M scripts/z_vel_sparse_record.py",
+   " M tests/test_zvel_interp.py",
+   " M tests/test_zvelthr_predict.py"
+  ]
+ },
+ "threads": {
+  "OMP_NUM_THREADS": "2",
+  "OPENBLAS_NUM_THREADS": "2",
+  "MKL_NUM_THREADS": "2",
+  "NUMBA_NUM_THREADS": "2"
+ },
+ "versions": {
+  "python": "3.14.2",
+  "numpy": "2.3.5",
+  "scipy": "1.16.3"
+ },
+ "what": "ptbackbone's served defaults (fast tables) for the pairwise-velocity moments at one trained redshift: VelThrz, MsumMdif, M3Levels, M4Levels with key",
+ "key": 0.75,
+ "cases": {
+  "fid": {
+   "theta": [
+    0.3089,
+    0.6774,
+    0.9667,
+    0.827914
+   ]
+  },
+  "offA": {
+   "theta": [
+    0.3,
+    0.7,
+    0.965,
+    0.8
+   ]
+  }
+ },
+ "sets": {
+  "trained": [
+   -3.1,
+   -4.076966623306479,
+   -5.542416558266196
+  ],
+  "one": [
+   -3.1,
+   -5.542416558266196,
+   -6.3
+  ],
+  "two": [
+   -3.3930899869919435,
+   -5.542416558266196,
+   -5.8355065452581405,
+   -6.4,
+   -7.378
+  ]
+ },
+ "continuations": [
+  "measured",
+  "rule"
+ ],
+ "full_reference_sha256": "b752164e7ed95851c2836dd935e223426353806379378bc020d7ca73e3116f15",
+ "arrays": 1086,
+ "source_sha256": {
+  "ptbb/velthr/zpredict.py": "c7fdaa854f0d1979354d7915e172c66e372ae0a563ac1ff97fbfb9aef913a74b",
+  "ptbb/velthr/predict.py": "fbc42a05def4d4d8126d7afeaa9dce032c50239e7afd6c1b7ddd261175093072",
+  "ptbb/velthr/zmeasured.py": "97c0d23b1f0f873020e074bbb19e693d6e97007cac0e412fd104d3ba3ad34603",
+  "ptbb/velthr/zcontinuation_table.py": "5c64e0b68b40409c13a118f24c56374984701f6e7ba18f019ab2344deb24adf3",
+  "ptbb/velthr/zcontinuation_record.py": "6aa6cfe515b54f7ff70dc0b687765e7113c1d5d2770f5a8d51a19b47c026a6d7",
+  "ptbb/velthr/extrap.py": "443293c4e42e700f7d3a18823e3fb2dbd61614a26c2b5f3c1c6d29c2552de159",
+  "ptbb/velthr/emulator.py": "df08155a7b8c1fbe5ed93d3933d0bc9a322faa0e0ef42fc6c0ca3788f6165a61",
+  "ptbb/velthr/model.py": "a41e888c67cf3573d3f4efbca5d1b706485301a53daca7dc9fcd1482919210ba",
+  "ptbb/velthr/settings.py": "4bb222b1efde63bf7c7f539e183f9d90c5e895cde392a947e5133400999cb866",
+  "ptbb/velthr/zsource.py": "d0659cf840080b285ef8243bef360645d828adf711a213e6880a45b8b626d885",
+  "scripts/vel_msum_mdif_predict.py": "f3b8b894c953a2434467c64f06b64a2d9a768122eb19f53864c9c38b44ddd6d9",
+  "scripts/vel_m3_predict.py": "408339f7ca4abd6e8465c820b8eacdab6d32663529ae1a900cbaf58a45c4de1f",
+  "scripts/vel_m3_levels.py": "dcff6e65049b298ca75bce3c12f8a1fad32b33338b025d3bfdd88abbb4028e31",
+  "scripts/vel_m4_predict.py": "25463eabd6dc89d855778cf3c85cb435fb8b2e2cb0c33925edc7c63758332be7",
+  "scripts/vel_m4_levels.py": "9a4f462b1f175a1f439171b952cfbc95c97c7e5256bc9effbcc40cb050d6b355",
+  "ptbb/config.py": "aee2694c596b147220dac5bb30383d5bc58a82981d66d17a5d8a1e903accdc55",
+  "ptbb/emu/thrbias.py": "2e0aa6da6bc127a3697e1e66c128e683d460d5c768e426192df649242efb80fd",
+  "ptbb/emu/thrext.py": "024b5edcb76e6bbdcdbe0d92b92c4ae4f619bed790c4a3a8ed710547060b2ccb",
+  "ptbb/emu/runtime.py": "0e782fa76e41d4e6425ba0a8fc3c1ebb03b06633c76841e8b3a315ad547d76f8",
+  "ptbb/emu/final.py": "04cf433e891384543cfc616685378dfb1e7c5cac331db161a94c466a70c92625",
+  "ptbb/smallscale/emulator.py": "5a3e54beb1681379e0e54d8a730c9d9b545ca62e4a86d405be505dc044ef8de6",
+  "ptbb/smallscale/model.py": "5d2d9762aef16774bacbc5ea68347789fe69b4c6a2ae1d16a80737bb9a8b2b6c",
+  "ptbb/tabemu/emulator.py": "700531f1b968e08557bdfd535bc4dff184f31bc57ba7ff296bf926f197bbf104",
+  "ptbb/tabemu/blocks.py": "52e1d448887c0d7b4db26467ea1ec5d8ab69484ae49c5fa0e93b1b2a18e89f6b",
+  "ptbb/tabemu/api.py": "d59ff0ae8a0f6f929c478a954a019a4310a7f9fdf9e4be757b5e99b96d926dec",
+  "ptbb/tabemu/exact.py": "b5449dc0e012ad644768c47ec524cee94c6f50b43cb846597d5ed47e6911b14d",
+  "ptbb/tabemu/zlcdm.py": "584e5894ebd9a361d8951261f940d009545ff74a35e756d233fac062d5935aad",
+  "ptbb/theory/linear.py": "e9f67023d0db2c01154eeaffcadc5c4bde416001dfba480267a2233e7954b31d"
+ },
+ "trained_sha256": {
+  "reports/EMU_thr_z0.75/final_emulator_LCDM.pkl": "013c013c69df8e622946716a074aab195d512f7f3efdc8626635f89b1935d96f",
+  "<data_root>/velthr/m10/v6-grid59_z0.75/emulator/emulator_LCDM_line.npz": "c243343c934c95698be090bc500c0c4aaa4944cbfed4ce03af3b94c619a17daf",
+  "<data_root>/velthr/msum_mdif/v3-grid59_z0.75/emulator.npz": "85d59dfa27274e67333ea692f1dd0e0eba1f3052e13adfac5c2e5b3da07f8d92",
+  "<data_root>/velthr/m3/v2-grid59_z0.75/emulator.npz": "8f4dfecb14be22c368724d2399c6db27835f507e623a39d298f6f2f1103ca560",
+  "<data_root>/velthr/m4/v2-grid59_z0.75/emulator.npz": "d7b73971297c5de91b6bfb27ed76ab0738ed342df1d0d0e46819893e07c03640",
+  "<data_root>/tabemu/emulator/tabemu_LCDM.npz": "711506ae65d868643783ed9a6fa77f6cc26d15f57f7ceb1ad606b31e9186a83a",
+  "<data_root>/tabemu_lowS8/emulator/tabemu_LCDM.npz": "34a65468863806f48b5a4fc32556b56a7d1466a10d45af36d6355b2474c89704"
+ },
+ "replaces_for_the_tests": "haloemu/artifacts/vel_nbar_pt_m10_node/LCDM/z0.75/source/reference_LCDM.npz (the reference of the release, ptbackbone at 5664a08; kept with the entry)",
+ "file": {
+  "name": "reference_LCDM_z0.75.npz",
+  "sha256": "dab62c680e09ed035066f35e49ffc86932e14402fb64b7ebaf581ee15e67f8d2",
+  "bytes": 2090552
+ }
+}

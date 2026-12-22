@@ -25,7 +25,10 @@ through ``Registry.load_dependency``.
 Beyond the highest trained threshold the prediction can be continued on
 request (``extrapolate=True``): the ratio is held at its value at the last
 trained threshold, i.e. the reference is rescaled to pass through the last
-emulated point. No abundance is served below the lowest trained threshold.
+emulated point. Below the lowest trained threshold the LCDM abundance alone is
+extrapolated, with ``extrapolate="low"`` or ``"both"`` (2026-12-17,
+:mod:`haloemu.properties.hmf_low_mass`); ``extrapolate=True`` refuses those
+masses.
 Holding the ratio drops its slope, so d ln n / d log10 M jumped at the join
 (by -2.6 to +7.8 per cent of itself over the LCDM design); a file that
 records ``HIGH_MASS_SLOPE_JOIN`` (2026-10-18, user: "fix the mass function's
@@ -64,6 +67,7 @@ from haloemu.core.theta import as_matrix, normalize
 from haloemu.properties.boost import MGBoostEmulator
 import haloemu.properties.hmf_fr_reference as hmf_fr_reference
 import haloemu.properties.hmf_reference as hmf_reference
+from haloemu.properties.hmf_low_mass import split_sides
 from haloemu.properties.hmf_strict_routes import HMFStrictRouter
 
 #: message of every call that asks for one of the removed emulators
@@ -117,7 +121,9 @@ HIGH_MASS_SLOPE_JOIN = {
 }
 
 #: low-mass continuation of the fRn1/LCDM ratio; recorded in the metadata of
-#: an emulator that serves it and compared with this record at every call
+#: an emulator that serves it and compared with this record at every call, so
+#: its text stays as recorded: since 2026-12-17 the LCDM mass function does have
+#: a low-mass extrapolation (hmf_low_mass), n_fR below M_j is still not served
 RATIO_CONTINUATION = {
     "version": 1,
     "quantity": "n_fR(>=M) / n_LCDM(>=M) below the lowest trained threshold M_j",
@@ -305,6 +311,8 @@ def _slope_join(x, cap, width, step):
 class HMFRatioRouter(HMFStrictRouter):
     """The ratio emulator; the earlier emulators are stored inputs, not routes."""
 
+    _serves_high_side = True
+
     def __init__(self, *, strict_artifact, raw_artifact, previous_router, meta):
         self.previous = previous_router
         super().__init__(strict_artifact=strict_artifact, raw_artifact=raw_artifact, meta=meta)
@@ -469,8 +477,14 @@ class HMFRatioRouter(HMFStrictRouter):
         over the first 0.2 dex and is continuous in slope there, else d ln n /
         d log10 M jumps at the highest trained threshold (by +1.9 per cent of
         itself at the median of the LCDM design, -2.6 to +7.8). Masses below
-        the lowest trained threshold are never served.
+        the lowest trained threshold are served for LCDM only, with
+        ``extrapolate="low"`` (not above the trained thresholds) or
+        ``"both"``, down to log10 M = 11
+        (:mod:`haloemu.properties.hmf_low_mass`); ``"high"`` is ``True``.
         """
+        low_side, extrapolate = split_sides(extrapolate)
+        if low_side:
+            return self._predict_mass_low(theta, log10M, high=extrapolate, cleaning=cleaning, route=route)
         label, _ = self._select(theta, cleaning, route)
         if not extrapolate:
             return super().predict_mass(theta, log10M, extrapolate=extrapolate,
@@ -482,7 +496,8 @@ class HMFRatioRouter(HMFStrictRouter):
         if np.any(mass < low - 1.0e-12):
             raise ValueError(f"no continuation of n(>=M) below the lowest trained threshold {low}"
                              + ("; the fRn1/LCDM ratio alone is continued (ratio_to_lcdm_mass)"
-                                if isinstance(self.strict, HMFScreenedRatioEmulator) else ""))
+                                if isinstance(self.strict, HMFScreenedRatioEmulator)
+                                else '; the LCDM low-mass extrapolation needs extrapolate="low" or "both"'))
         if np.any(mass > CONTINUATION_MAX_LOG10M + 1.0e-12):
             raise ValueError(f"the continuation is served up to log10M={CONTINUATION_MAX_LOG10M}")
         inside = mass <= cap + 1.0e-12
@@ -496,7 +511,11 @@ class HMFRatioRouter(HMFStrictRouter):
         return out[0] if np.ndim(normalize(theta, self.theta_keys)) == 1 else out
 
     def mass_from_abundance(self, theta, abundance, *, cleaning=None, route=None, extrapolate=False):
-        """Invert the served curve; ``extrapolate=True`` includes the continuation."""
+        """Invert the served curve; ``extrapolate=True`` includes the continuation above the trained
+        thresholds, ``"low"`` the LCDM low-mass extrapolation, ``"both"`` the two."""
+        low_side, extrapolate = split_sides(extrapolate)
+        if low_side:
+            return self._mass_from_abundance_low(theta, abundance, high=extrapolate, cleaning=cleaning, route=route)
         label, _ = self._select(theta, cleaning, route)
         if not extrapolate:
             return super().mass_from_abundance(theta, abundance, cleaning=cleaning, route=route)

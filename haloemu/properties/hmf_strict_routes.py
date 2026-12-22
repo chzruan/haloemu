@@ -4,8 +4,9 @@ from __future__ import annotations
 import copy
 import numpy as np
 
-from haloemu.core.theta import as_matrix
+from haloemu.core.theta import as_matrix, normalize
 from haloemu.properties.hmf_clean_routes import HMFBracketRouter
+from haloemu.properties.hmf_low_mass import LOW_MASS_EXTRAPOLATION, LowMassCurve, split_sides
 
 
 class HMFStrictRouter(HMFBracketRouter):
@@ -113,3 +114,80 @@ class HMFStrictRouter(HMFBracketRouter):
         elif route not in (None, 'legacy', 'extrap'):
             raise ValueError("historical raw HMF route must be 'legacy' or 'extrap'")
         return label, getattr(self, label)
+
+    # ---------------- arbitrary masses, with the low-mass extrapolation ----------------
+
+    def predict_mass(self, theta, log10M, *, extrapolate=None, cleaning=None, route=None):
+        """n(>=M) at arbitrary masses inside the trained thresholds.
+
+        ``extrapolate="low"`` (LCDM only) also serves masses below the lowest
+        trained threshold, down to log10 M = 11: dn/dM returns smoothly to the
+        Tinker et al. (2008) formula (:mod:`haloemu.properties.hmf_low_mass`).
+        """
+        low, extrapolate = split_sides(extrapolate)
+        if low:
+            return self._predict_mass_low(theta, log10M, high=extrapolate, cleaning=cleaning, route=route)
+        return super().predict_mass(theta, log10M, extrapolate=extrapolate, cleaning=cleaning, route=route)
+
+    def mass_from_abundance(self, theta, abundance, *, cleaning=None, route=None, extrapolate=False):
+        """Invert the served curve; ``extrapolate="low"`` includes the low-mass extrapolation (LCDM only)."""
+        low, extrapolate = split_sides(extrapolate)
+        if low:
+            return self._mass_from_abundance_low(theta, abundance, high=extrapolate, cleaning=cleaning, route=route)
+        if extrapolate:
+            raise ValueError("this HMF is not served above its highest trained threshold")
+        return super().mass_from_abundance(theta, abundance, cleaning=cleaning, route=route)
+
+    #: whether this class also serves masses above the trained thresholds ("both" needs it)
+    _serves_high_side = False
+
+    def _low_mass_curves(self, theta, cleaning, route, high=False):
+        """One :class:`LowMassCurve` per cosmology, joined to the emulator at the lowest trained threshold."""
+        if self.meta.get('gravity') != 'LCDM':
+            raise ValueError('the low-mass extrapolation of n(>=M) is defined for LCDM only')
+        if high and not self._serves_high_side:
+            raise ValueError('extrapolate="both" needs the high-mass side, which this HMF does not have (z=0.25 only); '
+                             'use "low"')
+        label, _ = self._select(theta, cleaning, route)
+        if label != 'strict':
+            raise ValueError("the low-mass extrapolation belongs to the default HMF, not to cleaning='raw'")
+        rows = np.atleast_2d(np.asarray(normalize(theta, self.theta_keys), dtype=np.float64))
+        columns = [self.theta_keys.index(key) for key in ('Omega_m', 'h', 'n_s', 'S_8')]
+        join = float(self.coord[0])
+        return [LowMassCurve(row[columns], float(self.meta['redshift']), join, np.exp(float(trained(join))),
+                             float(trained.derivative()(join)))
+                for row, trained in zip(rows, self._curves(rows, label, route))]
+
+    def _predict_mass_low(self, theta, log10M, *, high, cleaning, route):
+        curves = self._low_mass_curves(theta, cleaning, route, high=high)
+        mass = np.atleast_1d(np.asarray(log10M, dtype=float))
+        if mass.ndim != 1 or not np.isfinite(mass).all():
+            raise ValueError('log10M must be a finite one-dimensional array')
+        limit = LOW_MASS_EXTRAPOLATION['min_log10M']
+        if np.any(mass < limit - 1.e-12):
+            raise ValueError(f'the low-mass extrapolation is served down to log10M={limit}')
+        below = mass < self.coord[0] - 1.e-12
+        out = np.empty((len(curves), mass.size))
+        if not below.all():
+            out[:, ~below] = np.atleast_2d(self.predict_mass(theta, mass[~below], extrapolate=high,
+                                                             cleaning=cleaning, route=route))
+        for values, curve in zip(out, curves):
+            values[below] = curve.abundance(np.maximum(mass[below], limit))
+        return out[0] if np.ndim(normalize(theta, self.theta_keys)) == 1 else out
+
+    def _mass_from_abundance_low(self, theta, abundance, *, high, cleaning, route):
+        curves = self._low_mass_curves(theta, cleaning, route, high=high)
+        density = np.atleast_1d(np.asarray(abundance, dtype=float))
+        if density.ndim != 1 or not np.isfinite(density).all() or np.any(density <= 0):
+            raise ValueError('abundance must be a finite positive one-dimensional array')
+        rows = np.atleast_2d(np.asarray(normalize(theta, self.theta_keys), dtype=np.float64))
+        out = np.empty((len(curves), density.size))
+        for values, row, curve in zip(out, rows, curves):
+            if np.any(density > float(curve.abundance(curve.low)) * (1.0 + 1.e-12)):
+                raise ValueError('abundance outside the served HMF range')
+            below = density > curve.at_join
+            if not below.all():
+                values[~below] = self.mass_from_abundance(row, density[~below], extrapolate=high,
+                                                          cleaning=cleaning, route=route)
+            values[below] = [curve.mass(value) for value in density[below]]
+        return out[0] if np.ndim(normalize(theta, self.theta_keys)) == 1 else out

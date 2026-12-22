@@ -19,10 +19,10 @@ import numpy as np
 from cycler import cycler
 
 #: curated, harmonious, colour-blind-friendly palette (deep blue, teal,
-#: gold, rose, purple, bronze) — the halo_streaming paper_fig style
+#: gold, red, purple, bronze; red is matplotlib's "red", user rule 2026-12-16) — the halo_streaming paper_fig style
 #: (plot_xi_hh_massrange.py / plot_halo_vm.py). One hue per case; for
 #: cosmology-varying panels assign in S_8 order (blue = lowest).
-PALETTE = ["#1d4e89", "lightseagreen", "#edae49", "#d1495b",
+PALETTE = ["#1d4e89", "lightseagreen", "#edae49", "red",
            "#6a4c93", "#8c6d31"]
 CYCLER = cycler(color=PALETTE)
 

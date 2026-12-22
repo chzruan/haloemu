@@ -21,7 +21,7 @@ $$X_{f(R)}(\theta_5) = B(\theta_5)\, X_{\Lambda\mathrm{CDM}}(\theta_5[:4])$$
 
 | Property | f(R) representation |
 |---|---|
-| `hmf` | z=0.25 (since 2026-10-02): strict paired ratio to LCDM divided by an analytical screening reference (`hmf_fr_reference`), emulated by one Gaussian process over the cosmology and the mass in units of the screening mass, times the reference and the LCDM ratio emulator (`HMFScreenedMassGPEmulator` inside `HMFRatioRouter`); the ratio alone is continued below 12.5 down to 11 with the Li & Hu (2011) form (`ratio_to_lcdm_mass(..., extrapolate=True)`); z=0: strict paired-ratio boost with the direct LCDM fit (`HMFStrictRouter`) |
+| `hmf` | z=0.25 (since 2026-10-02): strict paired ratio to LCDM divided by an analytical screening reference (`hmf_fr_reference`), emulated by one Gaussian process over the cosmology and the mass in units of the screening mass, times the reference and the LCDM ratio emulator (`HMFScreenedMassGPEmulator` inside `HMFRatioRouter`); the ratio alone is continued below 12.5 down to 11 with the Li & Hu (2011) form (`ratio_to_lcdm_mass(..., extrapolate=True)`); from z=0.25 to 1.00 (since 2026-12-17) the abundance is interpolated between emulators of the same kind at z = 0.2538, 0.5054, 0.7482 and 0.9990, and served below 12.5 on request ([HMF](properties/hmf.md#any-redshift-from-025-to-100)); z=0: strict paired-ratio boost with the direct LCDM fit (`HMFStrictRouter`) |
 | `pk_mm` | multiplicative boost |
 | `xi_mm` | additive Δξ boost |
 | `b_nbar`, `xi_hh_nbar` (= `b_nbar_pt`, `xi_hh_nbar_pt`) | the ΛCDM emulator times (bias) or plus (small-scale factor) an emulated f(R) part; [their page](properties/pt-backbone.md) |

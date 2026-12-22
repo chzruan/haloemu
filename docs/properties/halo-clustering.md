@@ -18,7 +18,8 @@ best case; one value per bin below 2.03 Mpc/*h*; the mass extrapolation for
 sparser samples, validated at *r* ≥ 5 Mpc/*h* only; the 28 levels ordered
 densest first under `lg_nbar`. ξ_hh in mass bins is
 [`xi_hh_massbin`](pt-backbone.md#mass-bins-xi_hh_massbin), the threshold-to-bin
-conversion of this emulator (since 2026-11-13).
+conversion of this emulator (since 2026-11-13). Since 2026-12-19 `xi_hh_nbar_pt`,
+`b_nbar_pt` and `xi_hh_massbin` also answer at any true redshift from 0.25 to 1.00.
 
 ## Removed on 2026-11-12
 

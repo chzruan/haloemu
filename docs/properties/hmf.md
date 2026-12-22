@@ -7,6 +7,7 @@ The cumulative halo mass function for LCDM and fRn1, trained on the cleaned
 |---|---|---|
 | 0.25 | **ratio emulator**, released 2026-10-01, retrained on seed-corrected counts 2026-10-24; the only mass function there | `HMFRatioRouter` |
 | 0.00 | cleaned direct fit of ln n, released 2026-09-09; unchanged | `HMFStrictRouter` |
+| any from 0.25 to 1.00 | interpolation in redshift between four trained redshifts (2026-12-17), [below](#any-redshift-from-025-to-100) | `HMFAtRedshift` |
 
 At z=0.25 the emulated quantity is the ratio of the measured n(>=M) to the
 Tinker et al. (2008) formula for virial masses, multiplied back by that
@@ -45,6 +46,7 @@ n = reg.predict("hmf", "LCDM", 0.25, theta)                  # (1, 23)
 n_mass = reg.predict_mass("hmf", "LCDM", 0.25, theta, [13.0, 14.0])
 recovered_mass = art.mass_from_abundance(theta, n_mass)
 n_high = reg.predict_mass("hmf", "LCDM", 0.25, theta, [15.0], extrapolate=True)
+n_low = reg.predict_mass("hmf", "LCDM", 0.25, theta, [11.0, 12.0], extrapolate="low")   # extrapolation
 ```
 
 The same calls accept `"fRn1"` with a fifth parameter `logf_R0`. Named
@@ -63,7 +65,8 @@ Both gravities use the same mass grid at each redshift. Query `art.coord`
 for its exact thresholds. Masses use log10(M/[Msun/h]); density is in
 (h/Mpc)^3. The historical name `n_gt_M` denotes the cumulative histogram
 at or above each left edge, bounded above by inclusive log10 mass **15.5**.
-There is no interpolation between registered redshifts.
+From z = 0.25 to 1.00 the mass function is served at [any redshift](#any-redshift-from-025-to-100);
+between 0 and 0.25 it is not.
 
 ## Mass range
 
@@ -81,13 +84,77 @@ There is no interpolation between registered redshifts.
   rms over 14.8-15.3 (the earlier figures: 1–4 per cent high for LCDM and
   F6, F5 within 1.6 per cent through a cancellation). The slope of ln n jumps by a few per cent of itself at
   10^14.7 (the ratio to the formula is held, its slope dropped).
-- No abundance is served below log10 M = 12.5.
+- **Low-mass extrapolation, LCDM only, z=0 and z=0.25 (2026-12-17).** With
+  `extrapolate="low"`, `predict_mass` and `mass_from_abundance` also serve
+  log10 M = 11 to 12.5. dn/dM returns smoothly from the emulator to the
+  Tinker et al. (2008) formula, dn/dM = q^(M/10^12.5) (dn/dM)_T08 with q the
+  emulator over the formula at 10^12.5, and n(>=M) follows by adding up
+  haloes: continuous in value and slope at 12.5, no fitted number.
+  `extrapolate="both"` gives the two sides together (z=0.25 only); `"high"`
+  is the same as `True`, which still refuses masses below 12.5. No
+  measurement of this suite tests the extrapolation; take it as uncertain by
+  about 10 per cent. The lower limit is that of the calibration of the
+  formula.
+- For fRn1 no abundance is served below log10 M = 12.5.
 - fRn1, z=0.25: the ratio to LCDM alone is available at arbitrary masses,
   `art.ratio_to_lcdm_mass(theta, log10M)`. With `extrapolate=True` it is
   continued by the process above 14.7 (to 15.3) and continued below
   12.5 down to log10 M = 11 with the Li & Hu (2011) form (the screening
   reference of the emulator). The low-mass part is an extrapolation that
   no measurement tests; see the [ratio guide](../hmf-ratio-release.md).
+
+## Any redshift from 0.25 to 1.00
+
+```python
+n = reg.predict_mass("hmf", "LCDM", 0.6, theta, [12.5, 13.0, 14.0])
+n = reg.predict_mass("hmf", "fRn1", 0.6, theta5, [11.0, 13.0, 15.0], extrapolate="both")
+art = reg.load("hmf", "fRn1", 0.6)          # coord: 18 thresholds, 12.5-14.2
+art.mass_from_abundance(theta5, [1.0e-4]); art.ratio_to_lcdm_mass(theta5, [13.0])
+```
+
+- `z` is the true redshift: 0.5 means z = 0.5. Within 0.005 of 0.25 the
+  released z=0.25 emulator answers, with its own numbers and limits (its data
+  are at z = 0.2538).
+- Emulators with the recipe of z=0.25 were trained at z = 0.5054, 0.7482 and
+  0.9990 (`hmf_node`, labels 0.50, 0.75, 1.00) on halocat's seed-corrected
+  counts of models 1-64 and 69-72. At fixed mass, n over the Tinker et al.
+  (2008) formula, relative to the same ratio of the LCDM fiducial run, is
+  interpolated in the scale factor with the cubic through the four trained
+  redshifts; the formula and the fiducial run are then put back. No fitted
+  number. At a trained redshift the result is the emulator itself.
+- Masses: 10^12.5-10^14.2. `extrapolate="high"` (or `True`) reaches 10^15.3 and
+  `"low"` 10^11, `"both"` the two, for both gravities, with the rules of z=0.25
+  applied at each trained redshift. (At z=0.25 itself the fRn1 abundance is
+  not served below 12.5.)
+- No variance is served.
+
+Emulator against the fiducial runs (boxes 6-100), per cent rms below / from
+10^14, up to 10^14.2; the tested snapshot of the LCDM run left out:
+
+| z | LCDM | F5 | F6 |
+|---|---:|---:|---:|
+| 0.398 | 0.18 / 0.66 | 0.68 / 0.60 | 0.21 / 0.59 |
+| 0.483 | 0.15 / 0.32 | 0.22 / 0.36 | 0.16 / 0.27 |
+| 0.604 | 0.14 / 0.05 | 0.27 / 0.21 | 0.14 / 0.03 |
+| 0.883 | 0.14 / 0.17 | 0.26 / 0.17 | 0.13 / 0.15 |
+
+Limits: below 10^12.5 nothing tests the extrapolation; between the trained
+redshifts f(R) is tested at F5 and F6 only. The high-mass extrapolation is too
+high above 10^14.7 from about z = 0.75 upward. Emulator over the LCDM fiducial run
+minus one, per cent (error of the run); F5 and F6 are similar:
+
+| z | 10^14.7 | 10^14.8 | 10^14.9 | 10^15.0 |
+|---|---:|---:|---:|---:|
+| 0.604 | +0.1 (0.9) | +1.0 (1.6) | +0.4 (2.8) | -0.1 (4.9) |
+| 0.748 | -0.6 (1.5) | +2.5 (2.6) | +2.7 (4.5) | +19.6 (8.9) |
+| 0.883 | +0.0 (2.4) | +11.1 (4.3) | +25.2 (7.4) | - |
+| 0.999 | +11.8 (3.8) | +15.1 (6.8) | +28.7 (13.1) | - |
+
+The snapshots share their haloes, so this is one deviation of two to three errors.
+
+Across z = 0.255, where the released z=0.25 emulator hands over, n changes by
+0.2 to 0.6 per cent at 10^12.5-10^14.2 and by up to 1 to 2 per cent at 10^15.3: that emulator answers with its data of z = 0.2538 for every redshift up to
+there, and from there on the true redshift counts. Record: `analysis/new_redshifts_20261217_v1/README.md`.
 
 ## Accuracy
 

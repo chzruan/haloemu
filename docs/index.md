@@ -4,8 +4,11 @@ Gaussian-process emulators of halo and matter statistics for ΛCDM and
 Hu-Sawicki *f(R)* gravity (*n* = 1), trained on the DEGRACE-pilot suite of
 MG-GLAM simulations (box 1024 Mpc/*h*, 2048³ particles, five realisations per
 cosmology), at *z* = 0.25 (and *z* = 0 for the mass function and matter
-clustering). Every statistic is addressed by one key
-`(property, gravity, redshift)` through a single registry.
+clustering). The mass function, the bias and correlation function of
+density-selected halo samples, the correlation function in mass bins and the
+pairwise velocity moments are also served at any redshift from 0.25 to 1.00.
+Every statistic is addressed by one key `(property, gravity, redshift)`
+through a single registry.
 
 ```python
 import os; os.environ.setdefault("JAX_PLATFORMS", "cpu")

@@ -1,10 +1,11 @@
-# Copied from ptbackbone ptbb/tabemu/api.py (commit 2472e67, sha256 a7aa591c9f2f614ce8bd1feb4338d1b09708cb3c7b0937a012718a14bfee98fb) for haloemu's pt emulators
-# (haloemu/properties/pt_backbone/tabemu_api.py; the transplant of the table emulator, 2026-11-19). Only the import lines marked below were changed (relative
-# imports inside this subpackage); nothing else was edited. Origin: ptbackbone.
+# Copied from ptbackbone ptbb/tabemu/api.py (commit 2f4448a, sha256 d59ff0ae8a0f6f929c478a954a019a4310a7f9fdf9e4be757b5e99b96d926dec) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/tabemu_api.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 2472e67, sha256 a7aa591c9f2f614ce8bd1feb4338d1b09708cb3c7b0937a012718a14bfee98fb). Only the import lines marked below were changed (relative
+# imports inside this subpackage); nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
 # emulator_path reads ptbackbone's config (here haloemu's stand-in, which raises): haloemu never reaches it, because
 # haloemu.properties.pt_backbone.tabemu puts the released emulators of tabemu_pt into _EMULATORS (under _LOCK) before any call.
 # set_emulator(gravity, path) and _check_lcdm_copy work on ptbackbone's files; haloemu's check of the LCDM copy is in tabemu.py.
 # inputs(source='exact') needs exact.theory_inputs, which is not copied: haloemu's run-time path is its own (threshold.py, velocity.py).
+# This interface is the z = 0.25 one; the other redshifts are served by smallscale_zpredict.py with tabemu_zlcdm.py and tabemu_redshift.py.
 """The theory inputs of the PT-backbone emulators at a cosmology, emulated (milliseconds) or exact (the run-time path, 1-3 minutes), and
 the consumers' objects built from them (plan reports/TABEMU_PLAN_20261118.md section 7):
 
@@ -131,8 +132,9 @@ def inputs(theta, gravity: str, source: str = "emulated") -> dict:
     if source == "emulated":
         out = emulator(gravity).inputs(theta)
     else:
+        from . import runtime  # haloemu: relative import
         from . import tabemu_exact as exact  # haloemu: relative import
-        out = exact.theory_inputs(theta, gravity)
+        out = exact.theory_inputs(theta, gravity, z=runtime.Z_EXACT)      # this interface is the z = 0.25 one whatever PTBB_REDSHIFT says (review 2026-12-19)
     return _remember(_INPUTS, key, out)
 
 

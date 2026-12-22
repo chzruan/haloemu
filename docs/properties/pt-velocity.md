@@ -1,5 +1,24 @@
 # PT-backbone threshold velocity emulators — `vel_nbar_pt_m10`, `vel_nbar_pt_c20`, `vel_nbar_pt_c02`
 
+!!! note "Since 2026-12-21: the threshold labels answer at any redshift from 0.25 to 1.00"
+    User's decisions of 2026-12-21. The sixteen density-threshold labels of this page (`vel_nbar_pt_m10`, the second,
+    third and fourth moments and their central forms) answer at any **true** redshift from 0.25 to 1.00:
+    `reg.predict("vel_nbar_pt_c20", "fRn1", 0.62, theta)`. Within 0.002 of 0.5054, 0.7482 or 0.9990 the emulators
+    trained at those redshifts answer; **at any other redshift in the range the four trained redshifts (0.2538 and
+    these three) are interpolated at fixed number density**, every moment about zero with the monotone curve that
+    `xi_hh_nbar_pt` uses, and m_sum, m_dif, c20 and the other central moments are formed from the interpolated moments.
+    Outside 0.25-1.00 the labels raise. The `_mixed37` labels stay at *z* = 0.25. **Since later that day the thirteen
+    mass-bin labels `vel_massbin_*` answer at any redshift from 0.25 to 1.00 too**, as the recipe of *z* = 0.25 on the
+    labels at the redshift asked for:
+    [mass bins at other redshifts](#mass-bins-at-other-redshifts-z-025-to-100-released-2026-12-21). Everything else on
+    this page describes *z* = 0.25, which is unchanged in every number. Away from
+    *z* = 0.25 samples sparser than the trained edge are served to lg *n* = −7.378, with **both m10 and c20** from a
+    ratio measured in the fiducial boxes by default (at *z* = 0.25 the measured ratio replaces c20 only); only
+    `tables="emulated"`.
+    [The trained redshifts: what is served, the accuracy and the known limits](#other-redshifts-z-05054-07482-09990-released-2026-12-21);
+    [between them: the method, what was tested and what was not](#between-the-trained-redshifts-interpolation-released-2026-12-21).
+    Records: `analysis/pt_velocity_redshift_release_20261221_v1/`, `analysis/pt_velocity_redshift_interp_20261221_v1/`.
+
 !!! warning "Since 2026-11-28: the third and fourth moments are served on the same 59 shells"
     `vel_nbar_pt_m30`, `_m12`, `_c30`, `_c12`, `vel_nbar_pt_m40`, `_m22`, `_m04`, `_c40`, `_c22`, `_c04` and
     `vel_massbin_<the same ten>`: ptbackbone's emulators of the moments about zero, the central moments rebuilt from
@@ -200,7 +219,8 @@ The two grids of halocat:
 | grid59 | `vel_nbar_pt_m10`, `vel_nbar_pt_c20`, `vel_nbar_pt_c02` | 59 | 40 shells of 0.05 dex from 0.5 to 50 Mpc/*h*, then 19 shells 5.4375 Mpc/*h* wide to 153.31 Mpc/*h*; centres 0.53 … 150.6 Mpc/*h* | 13 (they end at the edge 2.2334 Mpc/*h*) |
 | mixed37 | the `_mixed37` labels | 37 | 0.5 … 152.7 Mpc/*h*: logarithmic to 21.35, then 5.47 Mpc/*h* wide | 5 |
 
-Velocities are physical peculiar velocities at *z* = 0.25 (snapshot *z* = 0.25384).
+Velocities are physical peculiar velocities at *z* = 0.25 (snapshot *z* = 0.25384); at the other trained redshifts
+([below](#other-redshifts-z-05054-07482-09990-released-2026-12-21)) at the snapshot's redshift.
 
 ```python
 from haloemu.registry import Registry
@@ -847,9 +867,20 @@ The release of 2026-11-25 repeated it once more against ptbackbone's `VelThr` at
   have curves at the 28 levels only); a density more than 0.003 dex below the moment's limit (`ValueError`: −7.38
   for m10, so lg *n* = −7.39 raises; −6.031 for c20, c02 and `vel_nbar_pt_m10_mixed37`, so −6.04 raises); a new
   sample with `extrapolate=False` (`RangeError`); a non-finite density; an empty list (`ValueError`, "lg_nbar is
-  empty", since 2026-11-25; an `IndexError` before); `pairs=` outside the requested samples (`ValueError`).
+  empty", since 2026-11-25; an `IndexError` before); `pairs=` outside the requested samples (`ValueError`);
+- a redshift outside 0.25-1.00, that is below 0.245 or above 1.001 (`RedshiftNotServed`, a `FileNotFoundError` and a
+  `ValueError`, which names the range); a `_mixed37` label at any redshift other than 0.25 (`FileNotFoundError`); a
+  `vel_massbin_*` label below 0.245 or above 1.00 (`RedshiftNotServed`; since 2026-12-21 these labels answer from
+  0.25 to 1.00); at the three trained redshifts and between the trained redshifts also `tables="runtime"`,
+  `linear_pk=`, `far_line=False` (`ValueError`), `return_var=True`, `predict_from_tables` (`NotImplementedError`) and
+  a sample sparser than lg *n* = −7.378 (`ValueError`).
 
 ## Mass bins: `vel_massbin`
+
+!!! note "Since 2026-12-21 also at any redshift from 0.25 to 1.00"
+    This section describes *z* = 0.25. The same labels answer at any true redshift from 0.25 to 1.00, with an accuracy
+    statement and limits of their own there:
+    [mass bins at other redshifts](#mass-bins-at-other-redshifts-z-025-to-100-released-2026-12-21).
 
 Since 2026-11-20 (USER: "write the plan for transplant the velocity mass-bin conversion"). `vel_massbin_m10`,
 `vel_massbin_c20` and `vel_massbin_c02` serve the pairwise velocity moments of haloes in mass bins,
@@ -1436,3 +1467,635 @@ Limits to state with any use:
   model built on these tables has fourth moments about zero 2-5 per cent low at 5-20 Mpc/h (second moments 0.4-1.4);
 - c30 and c40 of continued pairs: no accuracy is stated;
 - the fit and its fiducial tests share the same initial conditions (ΛCDM, F5, F6 boxes 6-100).
+
+## Other redshifts: z = 0.5054, 0.7482, 0.9990 (released 2026-12-21)
+
+User's decisions of 2026-12-21: the pairwise-velocity emulators that ptbackbone trained at the redshifts of the new
+ξ emulators go into haloemu, for the threshold labels only, with their files in the repository. This section
+describes the three trained redshifts. Later on the same day the interpolation between the trained redshifts was
+released too: [next section](#between-the-trained-redshifts-interpolation-released-2026-12-21).
+
+```python
+from haloemu import get_registry
+reg = get_registry(); th = [0.30, 0.70, 0.965, 0.80]; th5 = th + [-5.5]
+m = reg.predict("vel_nbar_pt_m10", "LCDM", 0.7482, th)                    # the 406 pairs on the 59 shells at z = 0.7482
+c = reg.predict("vel_nbar_pt_c20", "fRn1", 0.5054, th5, lg_nbar=[-3.1, -5.5424, -6.4])   # chosen samples, one sparser than the edge
+f = reg.predict("vel_nbar_pt_m40", "LCDM", 0.9990, th, lg_nbar=[-3.1, -7.378], continuation="rule")
+m["redshift"], m["from_redshifts"], m["method"]                           # 0.7482, [0.7481906...], "the emulator of this redshift"
+```
+
+**The redshift is the true redshift.**
+
+| redshift asked for | what answers |
+|---|---|
+| within 0.005 of 0.25 (above 0.245; 0.245 itself is refused, see below) | the emulators of this page, unchanged in every number |
+| within 0.002 of 0.5054, 0.7482 or 0.9990 | the emulators trained at that redshift |
+| any other redshift from 0.2558 to 0.9970 (0.30, 0.40, 0.50, 0.62, 0.88, ...) | the four trained redshifts interpolated at fixed number density ([next section](#between-the-trained-redshifts-interpolation-released-2026-12-21)); between 0.255 and 0.2558 the emulators of *z* = 0.25 still answer |
+| 0.245 and below, above 1.001 | refused |
+
+*z* = 0.245 exactly is refused although it is 0.005 from 0.25: in floating point 0.25 − 0.245 comes out just above 0.005.
+*z* = 0.2451 is answered.
+
+**The keyword `continuation=` and the redshift.** `vel_nbar_pt_m10` does not accept `continuation=` for *z* up to 0.2558
+(`TypeError`): there the emulator of *z* = 0.25 answers, and it has no such keyword (its m10 of a sparser sample is always
+on the rule). From 0.2559 on the keyword is accepted. `vel_nbar_pt_c20` and the other labels of the second, third and
+fourth moments accept it at every redshift. A script that loops over redshifts should leave the keyword out for
+`vel_nbar_pt_m10` below 0.2559, or ask for the default everywhere.
+
+Served at the three redshifts: `vel_nbar_pt_m10`; `vel_nbar_pt_msum_mdif`, `_c20`, `_c02`; `vel_nbar_pt_m30_m12`,
+`_m30`, `_m12`, `_c30`, `_c12`; `vel_nbar_pt_m40_m22_m04`, `_m40`, `_m22`, `_m04`, `_c40`, `_c22`, `_c04`, for ΛCDM and
+fRn1. Not served there: the `_mixed37` labels. The mass-bin labels `vel_massbin_*` were not served there when these
+emulators were released (they needed their own accuracy test at these redshifts); the test was made later that day and
+they are served since:
+[mass bins at other redshifts](#mass-bins-at-other-redshifts-z-025-to-100-released-2026-12-21).
+
+### What differs from z = 0.25
+
+The same 28 samples, 406 pairs and 59 shells, the same 68 training cosmologies, the same method and settings. What
+differs, as in ptbackbone (`ptbb/velthr/zpredict.py`):
+
+| | *z* = 0.25 | *z* = 0.5054, 0.7482, 0.9990 |
+|---|---|---|
+| bias emulator | the files of `b_nbar_pt` | the bias emulator of the redshift (the file `b_nbar_pt_node` holds); a velocity file trained against another bias file is refused |
+| theory tables | `tabemu_pt`; `tables="runtime"` for m10 | only `tables="emulated"`: ΛCDM from the *z* = 0.25 table emulators at the amplitude S_8 D(z) / D(0.254), fRn1 from the table emulator of the redshift (`tabemu_pt_node`) |
+| minimum pair separation | virial radius at *z* = 0.25 | virial radius at the snapshot's own redshift (larger in comoving units at a fixed mass) |
+| training data | halocat's releases vel59-ratio-v1 / vel59-raw-ratio-v3 | halocat's rule of December 2026: every moment about zero times its fiducial ratio to the power *w*(*r*), *w* from 0 at 5 Mpc/*h* to 1 at 20 Mpc/*h*; at 0.5054 the ratio at the exact redshift |
+| sparsest sample served | lg *n* = −7.38 | lg *n* = −7.378 (the 45 most massive haloes of a box, the sparsest sample measured there) |
+| default for samples sparser than the trained edge | measured ratio for c20 only; m10 on the rule | measured ratio for **both m10 and c20** |
+| `far_line=False`, `linear_pk=`, `predict_from_tables` | served for m10 | not served: `far_line=False` and `linear_pk=` raise `ValueError`; `Registry().load(label, gravity, z).predict_from_tables(...)` raises `NotImplementedError` with a sentence, at the trained redshifts and between them |
+| leave-one-out accuracy | measured | **not measured** (ptbackbone trained with `--loo none`) |
+
+### Samples sparser than the trained edge
+
+For a pair with a sample sparser than lg *n* = −5.542, by default (`continuation=None` or `"measured"`):
+
+    m10 = m10_emulator(edge pair) × ρ_m10,     c20 = c20_emulator(edge pair) × ρ_c20,     m20 = c20 + m10²,
+
+with the edge pair the same pair with every sparser sample replaced by the sparsest trained one, and ln ρ = [c1(*r*) +
+e(*r*)(x − x0)] Δ + c2(*r*) Δ² fitted per shell on the 95 fiducial ΛCDM boxes of each redshift (the form of *z* = 0.25;
+`zvelthr_zmeasured.py`, `zvelthr_zcontinuation_table.py`). Two sparser samples: the product of the two ratios, each
+with the edge as partner. Inside the innermost fitted shell (2.11 Mpc/*h* at *z* = 0.505, 1.88 at 0.748 and 0.999) the
+ratio of that shell is held. The transverse moment m02 (= c02) and the third and fourth moments about zero keep the
+continuation of *z* = 0.25 ("the rule"). `continuation="rule"` gives the rule for every moment.
+
+| key of the result | meaning |
+|---|---|
+| `continuation` | the name asked for (`"measured"` or `"rule"`) |
+| `m10_rule`, `rule_held`, `rule_clipped` (m10); `rule` (second moments) | the rule's values and marks beside the measured ones |
+| `held`, `clipped` | the rule's marks; empty for the pairs that follow the measured ratio |
+| `ratio_held` (m10), `measured_ratio_held` (second moments) | cells inside the innermost fitted shell |
+| `no_edge_value` | the edge pair has no emulated value: no value |
+| `c20_edge_not_positive` (second moments; `second_c20_edge_not_positive` with the third and fourth) | cells where the edge pair's emulated c20 is not positive, so that the ratio has nothing to scale: m20 there is the rule's (m10 stays the measured one) |
+| `mdif_not_positive` | m20 − m02 at or below zero (c20 from the measured ratio, m02 from the rule) |
+| `c20_caution` | as at *z* = 0.25, and below 10 Mpc/*h* for every pair with a sparser sample |
+| `beyond_validated` | samples sparser than lg *n* = −6.031, the reach of the first tests |
+
+The central moments c30, c12, c40, c22, c04 are built in haloemu with the formulas of *z* = 0.25 from the served m10,
+m20 and m02 of the same call, so by default from the measured m10 and c20. ptbackbone's third- and fourth-moment
+calls return the rule's m10: with the measured continuation it is returned as `m10_rule`, and `m10` is the served
+one. What was tested is in `validity["continuation"]` (`tested`, `tested_measured`, `tested_beyond`,
+`other_cosmologies`, `not_tested`), ptbackbone's own texts: `tested` is the rule down to lg *n* = −6.031,
+`tested_measured` the default continuation for lg *n* = −5.640 to −6.031 (the 1000-2459 most massive haloes of a box;
+added 2026-12-22), `tested_beyond` what is served from −6.031 to −7.378.
+
+**Corrected on 2026-12-22 (independent review).** Until that day the measured ratio was also applied where the edge
+pair's emulated c20 is not positive (the trained emulators' c20 is negative in some cells near the minimum pair
+separation). A ratio of 2.5 to 28 on a negative number gave m20 and m_sum **below zero** in 0 to 34 cells of a call, at
+1.88-2.11 Mpc/*h*, almost all for pairs of two sparser samples. Now such a cell takes the rule's m20 and is marked
+`c20_edge_not_positive`; m20 and m_sum are positive wherever they have a value. The marked cells are more than those
+that had come out negative: in the requests looked at (8 trained and 10 sparser samples; the three fiducial cosmologies
+and one away from them) 0 to 265 cells of a call, at 1.06 to 3.76 Mpc/*h*, most of them at 1.88 and 2.11. In those cells
+m20, m_sum, m_dif and c20 (and the central moments built from them) changed; nothing else did.
+
+**The shells at 1.88 and 2.11 Mpc/*h* are served and not scored by any test** under the default continuation: the tests
+of the measured ratio at the trained redshifts start at 2.12 Mpc/*h* (the shell centre is 2.112), and the test at
+other cosmologies starts at 5 Mpc/*h*.
+
+### Accuracy
+
+Measured in ptbackbone at the 100-box runs of each redshift (boxes 6-100; ΛCDM, F5, F6 share their initial conditions,
+so they are one test; beyond 5 Mpc/*h*, fully from 20 Mpc/*h*, these boxes are also the reference of the seed
+correction). **No leave-one-out was run at these redshifts**: the numbers below are not the accuracy at a new
+cosmology, and the leave-one-out numbers of *z* = 0.25 are not carried over. Accuracy is judged and quoted only inside
+Ω_m 0.22-0.37, *h* 0.65-0.75, *n*_s 0.95-0.985, S_8 0.70-0.90, log₁₀|f_R0| below −4.8.
+
+m10 as served (fast theory tables): median over the 406 pairs of the rms of prediction / data − 1, per cent, by
+range in Mpc/*h* (`predict_check.json` of each trained folder):
+
+| redshift | run | 0.5-2.12 | 2.12-10 | 10-30 | 30-52 | 52-130 | 130-152.7 |
+|---|---|---|---|---|---|---|---|
+| 0.5054 | ΛCDM | 1.26 | 0.35 | 0.21 | 0.31 | 0.40 | 0.54 |
+| 0.5054 | F5 | 2.30 | 0.39 | 0.27 | 0.44 | 0.66 | 0.65 |
+| 0.5054 | F6 | 1.63 | 0.39 | 0.24 | 0.34 | 0.47 | 0.57 |
+| 0.7482 | ΛCDM | 1.25 | 0.25 | 0.16 | 0.29 | 0.51 | 0.87 |
+| 0.7482 | F5 | 2.03 | 0.30 | 0.48 | 0.85 | 0.84 | 0.77 |
+| 0.7482 | F6 | 1.69 | 0.25 | 0.25 | 0.31 | 0.42 | 0.70 |
+| 0.9990 | ΛCDM | 1.18 | 0.31 | 0.16 | 0.18 | 0.41 | 0.89 |
+| 0.9990 | F5 | 1.97 | 0.43 | 0.34 | 0.35 | 0.63 | 1.09 |
+| 0.9990 | F6 | 1.68 | 0.36 | 0.21 | 0.22 | 0.45 | 0.94 |
+
+The higher moments at the ΛCDM run: median |emulator / data − 1|, per cent, the lowest and the highest value over the
+three redshifts and the four classes of pairs (by the sparser sample), by band in Mpc/*h* (`summary.json` of each
+trained folder; the values per redshift, class and run, F5 and F6 included, are in `validity["accuracy"]`):
+
+| quantity | 0.5-2 | 2-5 | 5-10 | 10-43 | 43-130 | 130-153 |
+|---|---|---|---|---|---|---|
+| m_sum | 0.29-2.2 | 0.24-1.0 | 0.11-1.0 | 0.05-0.3 | 0.03-0.1 | 0.03-0.2 |
+| m_dif | 0.28-1.9 | 0.12-0.8 | 0.11-1.2 | 0.13-0.7 | 0.15-0.4 | 0.27-0.7 |
+| c20 | 0.78-16.7 | 0.32-6.9 | 0.15-3.6 | 0.05-0.7 | 0.04-0.2 | 0.07-0.2 |
+| c02 | 0.90-6.3 | 0.50-3.0 | 0.27-2.9 | 0.05-0.4 | 0.03-0.1 | 0.01-0.1 |
+| m30 | 0.41-3.4 | 0.25-1.5 | 0.21-1.7 | 0.17-0.6 | 0.28-1.3 | 0.23-1.7 |
+| m12 | 0.73-4.6 | 0.44-2.4 | 0.35-2.3 | 0.09-0.5 | 0.35-0.7 | 0.23-1.9 |
+| m40 | 0.77-2.6 | 0.48-2.1 | 0.32-1.9 | 0.09-1.1 | 0.06-0.4 | 0.07-0.4 |
+| m22 | 1.20-3.9 | 0.70-2.7 | 0.54-3.3 | 0.09-1.1 | 0.06-0.4 | 0.05-0.4 |
+| m04 | 2.59-11.4 | 1.51-7.5 | 0.51-4.7 | 0.06-1.1 | 0.05-0.3 | 0.07-0.3 |
+
+Samples sparser than the trained edge, at *z* = 0.7482 (median |served / data − 1|, per cent, at 2.12-5 / 5-10 /
+10-30 / 30-60 Mpc/*h*, lowest-highest of the ΛCDM, F5 and F6 runs; the ratio was fitted on these ΛCDM boxes):
+
+| | the 407-638 most massive haloes | the 45-105 most massive haloes |
+|---|---|---|
+| m10, one sparser sample | 1.1-1.6 / 0.6-0.8 / 0.3-0.5 / 0.3-0.6 | 1.6-1.8 / 1.1-1.2 / 0.6-0.8 / 0.8-1.2 |
+| m10, two sparser samples | 8.5-8.9 / 5.3-5.6 / 1.9-2.4 / 1.4-1.9 | 8.8-11.2 / 7.6-8.1 / 5.2-6.4 / 3.8-4.5 |
+| c20, one sparser sample | 6.9-26.1 / 2.2-9.2 / 1.0-2.8 / 0.4-0.6 | 9.5-30.8 / 3.6-7.7 / 1.7-3.9 / 0.9-1.0 |
+| c20, two sparser samples | 15.2-46.5 / 7.8-14.3 / 4.7-5.1 / 1.6-2.0 | 21.0-45.1 / 15.2-19.5 / 9.5-12.8 / 5.7-6.5 |
+
+(The numbers of the other redshifts and moments, and of the 14 training cosmologies inside the limits, are in
+`validity["continuation"]`.)
+
+### Known limits
+
+- the measured ratios were fitted at the fiducial ΛCDM cosmology and fall with rising Ω_m: m10 by 0.5-0.85 per cent per
+  0.01 in Ω_m for the 45 most massive haloes of a box (0.3 for the 1000 most massive); 3-6 per cent rms over the judged
+  cosmologies for the rarest sample;
+- a pair of two sparser samples: m_sum and m_dif 6-19 per cent off inside 10 Mpc/*h*; c20 15-28 per cent at 5-10 Mpc/*h*;
+- m02 and the third and fourth moments of sparser samples are on the rule, not on a measured ratio;
+- the error bars given to m10 in training at 2.2-5 Mpc/*h* are about 10 per cent too small (a noise factor measured
+  below 2.23 Mpc/*h* was used out to 5 Mpc/*h*);
+- a common offset of 0.2 per cent (dense samples) to 0.8 per cent (sparse samples) at 5-10 Mpc/*h* left by the five
+  training seeds;
+- F5, dense pairs, *z* = 0.748: m10 is 1.2-1.9 per cent low beyond 30 Mpc/*h* (the bias emulator there is about 1 per cent
+  off);
+- in f(R) the mass cut of a sparser sample is ΛCDM's, so at F5 29-71 cells inside the run's own minimum pair separation
+  are returned (61, 71 and 29 at the three redshifts);
+- these numbers and limits are those of the three trained redshifts; between them the labels are interpolated (next
+  section, with its own tests and limits); the mass bins at these redshifts have their own test and limits
+  ([last section](#mass-bins-at-other-redshifts-z-025-to-100-released-2026-12-21));
+- only the fast theory tables: at *z* = 1 the corner Ω_m above about 0.31 with S_8 within 0.02 of the lower edge 0.65
+  is refused (`RangeError`), and there is no run-time path to fall back on;
+- no leave-one-out at these redshifts.
+
+### What was released
+
+Twenty-four new entries and no change of an existing one (every emulator file that existed before has the sha256 it
+had): `vel_nbar_pt_m10_node`, `vel_nbar_pt_msum_mdif_node`, `vel_nbar_pt_m30_m12_node` and
+`vel_nbar_pt_m40_m22_m04_node` for ΛCDM and fRn1 at the labels 0.50, 0.75, 1.00. They are ingredients: the sixteen
+labels above read them (`Registry.load("vel_nbar_pt_c20", gravity, 0.7482)` returns an object that answers under the
+label's name). Source: ptbackbone master, commit 5664a08; ten source files copied as
+`haloemu/properties/pt_backbone/zvelthr_*.py`. Six of them are the present state of files of which haloemu holds an
+older copy; the older copies were left as they are, because the *z* = 0.25 entries were released with them and run on
+them. From a fresh `Registry()`, every moment about zero and every mark at the three redshifts, for the 406 trained
+pairs and for chosen samples with one and with several samples sparser than the trained edge (down to lg *n* =
+−7.378), with both continuations, at three ΛCDM and four f(R) cosmologies, is identical to ptbackbone's own
+predictions bit for bit (16,596 arrays). On 2026-12-22, after a defect in ptbackbone's default continuation was fixed
+(above, "Corrected on 2026-12-22") and three of the ten files were copied again, the comparison was made again on a
+reference from the fixed ptbackbone: 16,638 arrays, all identical bit for bit (the 42 more are the new mark). The 24
+entries were not released again: their stored records still list the checksums of the first copies. Record:
+`analysis/pt_velocity_redshift_release_20261221_v1/` (`README.md`, with a section "After the review of 2026-12-22",
+`release.json`, `reproduction.json`, `acceptance_20261222.json`, `commands.md`); release script
+`haloemu/campaigns/pt_velocity_redshift_release_20261221.py`; code
+`haloemu/properties/pt_backbone/velocity_redshift.py`; tests `haloemu/tests/test_pt_velocity_redshift.py`.
+
+## Between the trained redshifts: interpolation (released 2026-12-21)
+
+User, 2026-12-21: "go on with the redshift interpolation of the velocity moments". The sixteen threshold labels of the
+section above answer at any true redshift from 0.25 to 1.00. No emulator was added: the answer between two trained
+redshifts is made from the four emulators that exist (0.2538, 0.5054, 0.7482, 0.9990), as `xi_hh_nbar_pt` and
+`b_nbar_pt` do.
+
+```python
+from haloemu import get_registry
+reg = get_registry(); th = [0.30, 0.70, 0.965, 0.80]; th5 = th + [-5.5]
+m = reg.predict("vel_nbar_pt_m10", "LCDM", 0.62, th)                       # the 406 pairs on the 59 shells at z = 0.62
+c = reg.predict("vel_nbar_pt_c20", "fRn1", 0.40, th5, lg_nbar=[-3.1, -5.5424, -6.4])    # chosen samples, one sparser than the edge
+f = reg.predict("vel_nbar_pt_m40", "LCDM", 0.88, th, lg_nbar=[-3.1, -7.378], continuation="rule")
+m["redshift"], m["from_redshifts"], m["method"]      # 0.62, [0.25384, 0.50539, 0.74819, 0.99896], "each moment about zero interpolated ..."
+m["validity"]["tested"], m["validity"]["not_tested"], m["validity"]["known_limits"]
+```
+
+### The method
+
+It is ptbackbone's (`ptbb/velthr/zinterp.py`, class `VelAtRedshift`; copied as
+`haloemu/properties/pt_backbone/zvelthr_zinterp.py`), and haloemu's answers equal ptbackbone's on the same inputs.
+
+- The emulators of the four redshifts are evaluated at the cosmology for the same samples (fixed number density) on the
+  same 59 shells. At the *z* = 0.25 end these are the emulators released at *z* = 0.25.
+- Every moment **about zero** (m10, m20, m02, m30, m12, m40, m22, m04) is interpolated in the scale factor with the
+  monotone piecewise cubic through the four values (scipy's `PchipInterpolator`, the function `xi_hh_nbar_pt` uses).
+  Between two trained redshifts the result never leaves the range of their two values. Nothing is fitted and no
+  fiducial run is used.
+- m_sum = m20 + m02, m_dif = m20 − m02, c20 = m20 − m10², c02, c30, c12, c40, c22 and c04 are formed **from the
+  interpolated moments**, with the formulas of the trained redshifts (c20 and c02 are left empty where they are not
+  positive, as there). *b*₁ (and α₀ of m10) are interpolated the same way.
+- **A cell (pair, shell) is filled if it is filled at both trained redshifts next to *z*.** The minimum pair
+  separation of a sample moves with redshift (at a fixed number density the haloes are heavier at low redshift), so
+  the redshifts differ in which cells are empty; no value is made up for a redshift that has none. The curve runs
+  through the trained redshifts that have the cell (two of them: a straight line in the scale factor).
+- **Samples sparser than the trained edge** (lg *n* < −5.542, served to −7.378) are continued at each trained redshift
+  first and then interpolated. At 0.5054, 0.7482 and 0.9990 the continuation is the keyword `continuation`
+  (`"measured"`, the default: m10 and c20 from the ratio measured there; or `"rule"`). **The *z* = 0.25 end is always
+  the rule**, for every moment: ptbackbone's *z* = 0.25 emulators have the rule alone. So between 0.2538 and 0.5054
+  the default mixes the rule at the lower end with the measured ratio at the upper end (`validity["continuation"]`
+  says so: `mixed`, `at_each_trained_redshift`).
+
+| redshift asked for | what answers |
+|---|---|
+| above 0.245, up to 0.2558 | the emulators of *z* = 0.25, unchanged (the registry's 0.005 around 0.25, and 0.002 around their data's *z* = 0.2538; 0.245 itself is refused, 0.2451 is answered) |
+| within 0.002 of 0.5054, 0.7482 or 0.9990 | the emulators trained at that redshift, unchanged |
+| anything else from 0.2558 to 0.9970 | the interpolation |
+| 0.245 and below, above 1.001 | refused (`RedshiftNotServed`) |
+
+These are haloemu's tolerances (those of `xi_hh_nbar_pt`). ptbackbone's `VelAtRedshift` uses 0.002 around each of the
+four trained redshifts and raises below 0.2518; around 0.5054, 0.7482 and 0.9990 the two agree.
+
+### What a call returns
+
+The moments about zero that the label's entry holds and the forms built from them ([pair, 59 shells]), the label's
+moment as `cube`, `b1E`, the samples and pairs, `redshift` (the redshift asked for), `from_redshifts` (the four),
+`method`, `continuation`, the marks and `validity`.
+
+| part of the result | how it is made between the redshifts |
+|---|---|
+| moments about zero, `b1E`, `alpha0` (m10) | interpolated |
+| `msum`, `mdif`, `c20`, `c02`, `c30`, `c12`, `c40`, `c22`, `c04` | formed from the interpolated moments |
+| marks [pair, shell] or [pair] (`held`, `clipped`, `inside_r_min`, `m10_held`, `ratio_held`, `c20_edge_not_positive`, `continued_inward`, ...) | set where the mark is set at **either** of the two trained redshifts next to *z*; a mark that only the redshifts 0.5054, 0.7482, 0.9990 return is taken from the neighbours that have it |
+| `c20_not_positive`, `c02_not_positive`, `mdif_not_positive`, `c40_not_positive`, `c22_not_positive` | made again from the returned numbers; `c20_caution` is set at either neighbour or where the returned m10² exceeds 2 c20 |
+| `edge_shell` | the first shell outside the returned `inside_r_min` |
+| `extrapolated`, `beyond_validated`, `clipped_level`, `pair_extrapolated` | as at every trained redshift (they depend on the number densities only) |
+| **not returned** | `b1E_err_frac`, `alpha0_err`, `lg_mass_cut`, `r_c`, `M_PT`, `M_ref`, `nuisance`, `m10_rule`, `rule`, the logarithmic targets (`ln_msum_b2`, ...), `r_infall`, `bbar`, `b2_pair`, `redshift_exact`: statements about one trained emulator, or quantities that are not interpolated |
+
+`validity` has `redshift`, `from_redshifts`, `neighbours`, `method`, `interpolation`, `tolerances`, `continuation`,
+`marks`, `tested`, `not_tested`, `known_limits`, `known_limits_of_the_trained_redshifts`, `per_trained_redshift` (the
+records of the four emulators used), `cells` (how many are filled; how many are filled at one neighbour only),
+`n_cells` (per mark) and `not_carried`.
+
+What a trained redshift refuses is refused in between, with the same sentences: `tables="runtime"`, `linear_pk=`,
+`far_line=False`, `return_var=True`, a sample sparser than lg *n* = −7.378, a density between two trained samples;
+`predict_from_tables` raises `NotImplementedError`.
+
+Every array and record of an interpolated answer is the caller's own copy (since 2026-12-22; before, the pairs, the
+list of samples when none was asked for, and the trained redshifts' records were the ones kept for the next request,
+and changing one in place could break or change later answers).
+
+A first call at a new cosmology evaluates the four emulators (1-8 s for ΛCDM, up to 14 s for fRn1, measured on a login node with two threads); further
+redshifts at the same cosmology, samples and continuation reuse them (about 0.01 s each).
+
+### What was tested (in ptbackbone, 2026-12-21)
+
+Every number is the median of |prediction / measured − 1| in per cent over a class of pairs and a band of separation;
+measured = boxes 6-100 of the three 100-box runs (ΛCDM, F5, F6); dense pairs = both samples lg *n* ≥ −4.2. Accuracy is
+judged and quoted only inside Ω_m 0.22-0.37, *h* 0.65-0.75, *n*_s 0.95-0.985, S_8 0.70-0.90, log₁₀|f_R0| below −4.8.
+
+1. **The interpolation alone, without any emulator.** The measured moments at the four trained redshifts through the
+   same curve, against the measured moments at *z* = 0.40, 0.60, 0.66, 0.85, 0.88. Dense pairs:
+
+    | | m10 | second moments | third | fourth |
+    |---|---|---|---|---|
+    | the monotone curve through the four redshifts | 0.01-0.23 | 0.01-0.39 | 0.02-0.39 | 0.01-0.70 |
+    | a straight line between the two neighbours, up to | 0.5 | 0.8 | 1.1 | 1.3 |
+
+    The error of the data is **not** the yardstick for these numbers: the trained redshifts and the snapshots in between
+    are the same boxes, so most of their noise cancels. At *z* = 0.40, 5-20 Mpc/*h*, the curve alone misses m10 of dense
+    pairs by 0.12-0.15 per cent in the three runs, with one sign (signed median −0.05 to −0.15; the error of the 95-box
+    mean there is 0.07). That is as large as the emulators' own error in m10. At the other four snapshots it is 0.02-0.08.
+
+2. **The emulators through the interpolation, at the cosmologies of the three runs.** Dense pairs, 5-20 Mpc/*h*: the
+   worst of the 7 snapshots in between against the worst of the 3 trained redshifts (0.25, 0.75, 1.00).
+
+    | run | | m10 | m20 | m02 | c20 | m30 | m12 | m40 | m22 | m04 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | ΛCDM | worst snapshot in between | 0.21 | 0.16 | 0.23 | 0.21 | 0.35 | 0.34 | 0.40 | 0.59 | 0.84 |
+    | ΛCDM | worst trained redshift | 0.10 | 0.12 | 0.30 | 0.16 | 0.39 | 0.34 | 0.69 | 0.93 | 1.04 |
+    | F5 | worst snapshot in between | 0.26 | 0.39 | 0.64 | 0.63 | 0.73 | 0.48 | 0.93 | 0.97 | 1.39 |
+    | F5 | worst trained redshift | 0.25 | 0.31 | 0.76 | 0.56 | 1.04 | 0.45 | 0.72 | 1.02 | 1.24 |
+    | F6 | worst snapshot in between | 0.19 | 0.30 | 0.29 | 0.36 | 0.40 | 0.34 | 0.60 | 0.62 | 0.77 |
+    | F6 | worst trained redshift | 0.12 | 0.17 | 0.43 | 0.23 | 0.43 | 0.33 | 1.03 | 0.96 | 0.92 |
+
+    In all three runs m10, m20 and c20 are worse between the trained redshifts than at them (m10 at *z* = 0.40: twice in
+    ΛCDM; in F6 m10, m20 and c20 by 1.6 to 1.8 times), in F5 also m40 and m04; m12 is worse by 0.03 or less. So the
+    interpolation adds an error that is visible in the first and second moments. It is small: between the trained
+    redshifts every number of this table stays below one per cent, except m04 in F5. (An earlier version of this page
+    said "the interpolation adds nothing visible to the emulators' own error", from the ΛCDM row alone; corrected after
+    the review of 2026-12-22.)
+
+3. **Samples sparser than the trained edge** at *z* = 0.604 and 0.883 (ΛCDM run). **This is not an independent test of
+   the default continuation**: the two snapshots entered no fit, but they are scored on boxes 6-100 of the ΛCDM run, the
+   boxes the measured ratio was fitted on at the neighbouring snapshots (0.4825 and 0.5290, 0.7482, 0.9990), so the
+   box-to-box noise is shared. One sparser sample with a trained partner, default continuation (the rule in brackets):
+   m10 0.2-2.2 at 2-60 Mpc/*h* (0.35-5.6); c20 at 5-20 Mpc/*h* 1.9-4.4 (6-45). From the same record (`test_sparse.json`,
+   made again on 2026-12-22), at 5-20 Mpc/*h*: the moments that stay on the rule, one sparser sample: m02 2.4-10.4,
+   m30 1.4-7.5, m40 2.6-8.5, which is 1.7-2.9, 1.0-3.1 and 1.0-1.8 times the error of the data; a pair of two sparser
+   samples, default (rule): m10 1.5-5.5 (1.9-10.9), c20 4-15 (15-163). A cell where the predicted c20 is not positive
+   has no value and is left out of the c20 scores (until 2026-12-22 it counted as an error above 100 per cent, which
+   is why the last number was 167).
+
+4. **Across cosmologies, an upper bound.** There are no data at other cosmologies between the trained redshifts, so
+   this is emulator against emulator: *z* = 0.505 from the emulators of 0.25, 0.75 and 1.00 alone (a gap twice as wide
+   as any real one) against the emulator of 0.505, at the training cosmologies inside the judged limits (8 ΛCDM,
+   6 f(R)). Dense pairs, median over the cosmologies (the worst one in brackets): m10 0.29-0.52 (0.86), m20 and m02
+   0.4-0.6 (1.2), c20 0.5-1.4 (2.3), third moments 0.6-1.0 (1.3), fourth 0.8-2.0 (2.8).
+
+Records: ptbackbone `<data_root>/velthr/zinterp/test_data.json`, `test_fiducials.json`, `test_sparse.json`,
+`test_leave505.json`, figure `velthr/zinterp/figures/velocity_redshift_interpolation.pdf`, script
+`scripts/z_vel_interp_test.py`.
+
+**Not tested:** other cosmologies than those of the three runs at redshifts in between (no data); below 2 Mpc/*h*;
+samples sparser than the trained edge at the shells 1.88 and 2.11 Mpc/*h* under the default continuation (served; no
+test of the trained redshifts scores them, and between the redshifts the band 2-5 Mpc/*h* of test 3 takes in the shell at
+2.11 only, on the boxes of the ratio's fit); samples sparser than the trained edge between *z* = 0.25 and 0.505; the
+central moments c30, c12, c40, c22 formed from the interpolated moments (the tests scored the moments about zero and
+c20). As served by haloemu the interpolation was compared with ptbackbone's own answers, not with data.
+
+### Known limits
+
+- The interpolation cannot be better than the emulators it runs through: the limits of the trained redshifts
+  ([above](#known-limits)) and of *z* = 0.25 hold here too.
+- A cell inside the minimum pair separation of either neighbouring trained redshift is empty.
+- Samples sparser than the trained edge, between 0.2558 and 0.5054, default continuation: the rule at the lower end is
+  mixed with the measured ratio at the upper end; not tested there.
+- **A step at *z* = 0.2558**, where the interpolation takes over from the *z* = 0.25 emulators (they answer for every
+  *z* up to 0.2558 as at their data's *z* = 0.2538). At 5-60 Mpc/*h*, one cosmology per gravity model
+  (`step_at_z0256.json` of the record):
+
+    | pairs | what steps | median step, per cent |
+    |---|---|---|
+    | trained samples | the moments about zero | 0.005-0.1 (single cells up to 0.8; c20 up to 2) |
+    | one sparser sample, default continuation | c20; m20 | 4.6 (ΛCDM) and 6.4 (fRn1); 1.5-2 |
+    | two sparser samples, default continuation | c20; m20 | 18-20; 9-11 |
+    | sparser samples, default continuation | m10, m02, m30, m40 | 0.01-0.5 |
+    | sparser samples, against the rule asked for at *z* = 0.2557 (`continuation="rule"` there; the answer at 0.2559 is still the default, which that close to 0.2538 is the rule with one per cent of the measured ratio of 0.5054 mixed in) | c20, m20 | 0.02-0.35 |
+
+    The cause of the large step: at *z* = 0.25 the labels' own default takes c20 of a sparser sample from the ratio
+    measured at *z* = 0.25, and the interpolation starts from the rule (as ptbackbone's does). Where c20 is close to
+    zero single cells step by far more.
+- **A small step at the edge of the window of every trained redshift** (0.002 around 0.5054, 0.7482, 0.9990). Inside
+  the window the answer is the trained redshift's own emulator, held over the window; 0.0021 away it is the curve
+  through all four. At 5-60 Mpc/*h*, one cosmology per gravity model (`step_at_window_edges.json` of the record):
+
+    | pairs | what steps | median step, per cent | largest single cell, per cent |
+    |---|---|---|---|
+    | trained samples | m10 | 0.02-0.04 | 0.13 |
+    | trained samples | m20, m02, c20 | 0.035-0.08 | 1.6 (c20) |
+    | trained samples | m30; m40 | 0.07-0.13; 0.10-0.17 | 0.45; 1.2 |
+    | pairs with a sparser sample, default continuation | m10, m20, m02, c20, m30, m40 | 0.001-0.4 | 13 (c20), 39 (m02), where the moment is close to zero |
+
+- All four trained redshifts enter every interpolated answer, so a cosmology that one of them refuses is refused at
+  every redshift in between (*z* = 1.00: the corner Ω_m above about 0.31 with S_8 within 0.02 of the lower edge 0.65).
+- Only the fast theory tables, as at the trained redshifts. The mass bins between the redshifts read these
+  interpolated labels and have their own test and limits
+  ([next section](#mass-bins-at-other-redshifts-z-025-to-100-released-2026-12-21)).
+
+### What was released
+
+Code only: no emulator file was added and the inventory still has 148 entries, each with the sha256 it had. One file
+copied from ptbackbone (`ptbb/velthr/zinterp.py`, identified by its sha256: `ead07bb6…` on 2026-12-21, the file of
+ptbackbone's commit 38e754a; `ae11cb12…` since the copy of 2026-12-22, that commit with the fixes after the review on
+top; it imports the interpolation function haloemu already had for ξ); the layer
+around it is `VelocityAtRedshift` in `haloemu/properties/pt_backbone/velocity_redshift.py`. From a fresh `Registry()`:
+both gravity models, two cosmologies each, *z* = 0.30, 0.40, 0.529, 0.62, 0.88, 0.95, three trained samples and
+lg *n* = −5.9, −6.7, −7.378, both continuations, and the 28 trained samples: every moment about zero, m_sum, m_dif and
+c20 is identical to ptbackbone's `VelAtRedshift.predict_levels` bit for bit (792 arrays; 1440 comparisons through the
+four labels that hold them), and the released *z* = 0.25 emulators equal ptbackbone's *z* = 0.25 emulators on the same
+inputs (192 arrays). Every answer at *z* = 0.25 and at the trained redshifts is what it was before. On 2026-12-22,
+after the fixes that followed an independent review (the copy made again; copies handed back; the corrected texts
+above), the comparison was made again on a reference from the fixed ptbackbone: again 1440 of 1440 comparisons
+identical bit for bit, and every answer at *z* = 0.25 unchanged (356 results). Record:
+`analysis/pt_velocity_redshift_interp_20261221_v1/` (`README.md`, with a section "After the review of 2026-12-22",
+`commands.md`, `acceptance.json`, `acceptance_20261222.json`); tests
+`haloemu/tests/test_pt_velocity_zinterp.py`.
+
+## Mass bins at other redshifts: z = 0.25 to 1.00 (released 2026-12-21)
+
+User, 2026-12-21: "the mass-bin labels if you need them at the new redshifts". The thirteen mass-bin labels
+(`vel_massbin_m10`, `_c20`, `_c02`, `_m30`, `_m12`, `_c30`, `_c12`, `_m40`, `_m22`, `_m04`, `_c40`, `_c22`, `_c04`;
+ΛCDM and fRn1) answer at any **true** redshift from 0.25 to 1.00:
+
+```python
+out = reg.predict("vel_massbin_c20", "LCDM", 0.62, theta, edges=[13.0, 13.3, 13.6, 13.9, 14.2])
+out["c20"], out["m10"]            # [n_bin, n_bin, 59], as at z = 0.25
+out["redshift"]                   # 0.62: the redshift asked for
+out["from_redshifts"]             # the trained redshifts used: one (z within 0.002 of it) or all four
+out["method"]                     # one sentence
+out["validity"]["accuracy"]       # the test at these redshifts (below), not the z = 0.25 text
+out["validity"]["limits"]         # densities and status codes, the step at z = 0.2558, what is refused, what was not tested
+```
+
+Nothing was trained and no file was added. It is the recipe of *z* = 0.25 (the function `convert` of
+`haloemu/properties/vel_massbin.py`, not changed) on the three kinds of labels **at the redshift asked for**: the
+threshold velocity labels of this page, `xi_hh_nbar_pt` and `hmf`. All three answer at any redshift from 0.25 to 1.00
+on their own. This is what [`xi_hh_massbin`](pt-backbone.md#mass-bins-at-other-redshifts-z-025-to-100-since-2026-12-19)
+does since 2026-12-19. The inventory still has 148 entries; the mass-bin labels have no entry at another redshift.
+
+| redshift asked for (true redshift) | what answers |
+|---|---|
+| above 0.245, to 0.255 (0.245 itself is refused) | the labels as released at *z* = 0.25: every number and every text as before |
+| 0.255 to 1.00 | the recipe on the three labels at that redshift. Within 0.002 of 0.5054, 0.7482, 0.9990 these are the emulators trained there; elsewhere the interpolated ones; up to 0.2558 the velocity and ξ emulators of *z* = 0.25, with the mass function of the redshift asked for |
+| 0.245 and below, above 1.00 | refused (`RedshiftNotServed`, a `FileNotFoundError` and a `ValueError`) |
+
+The numbers a label returns are exactly those of `convert` called directly with the labels loaded at that redshift
+(checked on 17,908 arrays: [what was released and checked](#what-was-released-and-checked)).
+
+### What differs from z = 0.25 for the mass bins
+
+- **The mass function** is trained from 10^12.5 to 10^14.2 *M*⊙/*h* between the redshifts (to 10^14.7 at *z* = 0.25).
+  Its continuation is switched on for a higher edge (`validity["mass_function_continuation_used"]`); a lower edge is
+  refused by the mass function.
+- **A given mass is a sparser sample at higher redshift.** The trained samples end near 10^14.27, 14.14 and 14.00
+  *M*⊙/*h* at *z* = 0.505, 0.748 and 0.999 at the fiducial cosmology, so the highest default bins meet the continuation
+  sooner. The default edges are the same at every redshift.
+- **Edges beyond the trained samples** (lg *n* < −5.542) take the threshold labels' default continuation at that
+  redshift: m10 and c20 from the ratio measured in the fiducial ΛCDM boxes of each trained redshift, m02 and the third
+  and fourth moments from the rule of *z* = 0.25 ([above](#samples-sparser-than-the-trained-edge)). Between two trained
+  redshifts each trained redshift is continued first and then interpolated, and the *z* = 0.25 end is always the rule.
+  The mass-bin labels take no `continuation` keyword.
+- **Only the fast theory tables.** `tables="runtime"` is refused (`ValueError`), as by the threshold labels there.
+- The result has `redshift`, `from_redshifts` and `method`, and its `validity` has the record of that redshift:
+  `accuracy`, `limits`, `mass_function`, `status_labels`, `redshift`, `from_redshifts`, `redshift_method`, `record`.
+
+### Edges beyond the trained samples, and the status codes
+
+The status codes and their limits are the same at every redshift: the rules of *z* = 0.25
+([above](#mass-bins-vel_massbin)), not changed. The *z* = 0.25 checks behind them were not repeated at these
+redshifts, so `validity["status_labels"]` has sentences of its own there, and this is what the codes mean:
+
+| status | away from *z* = 0.25 |
+|---|---|
+| 0 | all four corners on trained samples or between them, *r* ≥ 2.12 Mpc/*h* |
+| 1 | a corner from a sample sparser than the trained edge with lg *n* ≥ −6.031 (m10: *r* ≥ 2.12 Mpc/*h*), not marked `held` or `clipped` |
+| 2 | a corner from a sparser sample in a cell where the threshold label marks its continued value `held` or `clipped`; for m10 also every cell below 2.12 Mpc/*h* with such a corner. NaN unless `allow_unvalidated=True` |
+| 3 | *r* < 2.12 Mpc/*h*, all corners trained (m10: NaN by default; the other moments: served). Not compared with measured mass bins below 2 Mpc/*h* |
+| 4 | a corner sparser than lg *n* = −6.031 (down to −7.38), not marked `held` or `clipped`: served and marked |
+
+- **The limit −6.031 between status 1 and 4 is not the limit of a test at these redshifts.** It is the density the
+  continuation was tested to at *z* = 0.25. As mass bins, bins with a continued edge were compared with measurements
+  for mass edges up to 10^14.4 *M*⊙/*h*, which is lg *n* = −5.92, −6.29 and −6.76 at *z* = 0.529, 0.748 and 0.999 at
+  the fiducial cosmology. So cells of status 4 were inside the test at *z* = 0.748 and 0.999, and a sparser edge was
+  not tested at any redshift. Read `density_edge_coordinates`, not the status alone.
+- **Status 2 hides fewer cells than at *z* = 0.25.** With the default continuation m10 and c20 follow the measured
+  ratio, which sets no `held` or `clipped` mark: the cells where that ratio is held at its innermost fitted shell
+  (the threshold labels' marks `ratio_held` and `measured_ratio_held`; inside 2.11 Mpc/*h* at *z* = 0.505, 1.88
+  Mpc/*h* at 0.748 and 0.999) are **not** status 2. For m10 every cell below 2.12 Mpc/*h* with a continued corner is
+  status 2 all the same. For c20 from *z* = 0.5054 upwards such cells are served, with status 1 or 4. The third and
+  fourth moments follow the rule and keep its marks (4-72 cells per call in the calls looked at, with one to three
+  continued edges). Between *z* = 0.2558 and 0.5054 the marks of the rule at the *z* = 0.25 end count too (33-44
+  cells for c20 and the central forms that read m10, 3-4 for the other moments).
+- The threshold labels serve sparser samples to lg *n* = −7.378; the mass-bin labels refuse an edge sparser than −7.38,
+  as at *z* = 0.25. What was tested of such samples as threshold samples is in
+  `validity["threshold_emulators"]`.
+
+### Accuracy (ptbackbone's test of 2026-12-21)
+
+Accuracy is judged and quoted only inside Ω_m 0.22-0.37, *h* 0.65-0.75, *n*_s 0.95-0.985, S_8 0.70-0.90,
+log₁₀|f_R0| below −4.8. ptbackbone measured the velocity sums of mass bins in its fiducial runs
+(`scripts/z_massbin_velocity_measure.py`; 18 bins of 0.1 dex over 10^12.6-14.4 *M*⊙/*h*, shells from 0.5 to 60.9
+Mpc/*h*) and compared this recipe with them, from the cosmology alone, with `allow_unvalidated=True`
+(`scripts/z_massbin_velocity_test.py`, record `<data_root>/massbin_z/test_velocity.json`):
+
+| run | redshift | emulators | boxes |
+|---|---|---|---|
+| ΛCDM fiducial | 0.529 | interpolated between the trained redshifts | 6-55 (50) |
+| ΛCDM fiducial | 0.748 | trained there | 6-55 (50) |
+| ΛCDM fiducial | 0.999 | trained there | 6-53 (48) |
+| F5 | 0.748 | trained there | 6-40 (35) |
+
+In effect this is one test, because the runs share their initial conditions. Every number below is the median of
+|prediction / measured − 1| in per cent over the cells of a class of bin pairs, **including the noise of the boxes**,
+at 2-5 | 5-20 | 20-60 Mpc/*h*. Classes, by the density of the bins' edges at the cosmology: **low** bins are denser
+than lg *n* = −4.2 at their upper edge (lg *n* = −4.2 lies at 10^13.54, 13.45 and 13.35 *M*⊙/*h* at the three
+redshifts); **high** bins are sparser, with every edge inside the trained samples; **continued** pairs have a bin
+with an edge beyond the trained samples.
+
+Bins of 0.3 dex, ΛCDM:
+
+| moment | pairs of bins | *z* = 0.529 | *z* = 0.748 | *z* = 0.999 |
+|---|---|---|---|---|
+| m10 | two low | 0.21 \| 0.13 \| 0.21 | 0.13 \| 0.06 \| 0.37 | 0.22 \| 0.12 \| 0.20 |
+| m10 | two high | 0.58 \| 0.51 \| 0.50 | 0.34 \| 0.26 \| 0.33 | 0.49 \| 0.47 \| 0.35 |
+| m10 | continued | 0.53 \| 0.40 \| 0.25 | 0.61 \| 0.47 \| 0.34 | 0.53 \| 0.44 \| 0.33 |
+| c20 | two low | 1.6 \| 0.42 \| 0.06 | 0.6 \| 0.24 \| 0.14 | 1.2 \| 0.38 \| 0.13 |
+| c20 | two high | 9.2 \| 1.3 \| 0.17 | 8.1 \| 0.8 \| 0.22 | 3.7 \| 0.8 \| 0.15 |
+| c20 | continued | 10.5 \| 2.0 \| 0.31 | 10.0 \| 2.4 \| 0.27 | 12.6 \| 2.6 \| 0.40 |
+| c02 | two low | 1.1 \| 0.56 \| 0.09 | 0.8 \| 0.35 \| 0.15 | 1.1 \| 0.20 \| 0.15 |
+| c02 | two high | 5.5 \| 1.4 \| 0.27 | 2.0 \| 0.5 \| 0.23 | 1.5 \| 0.4 \| 0.11 |
+| c02 | continued | 6.3 \| 1.0 \| 0.36 | 3.5 \| 1.1 \| 0.27 | 5.6 \| 1.7 \| 0.40 |
+
+The third and fourth moments about zero (m30, m12, m40, m22, m04; the range over the five moments and the three
+redshifts): two low bins 0.8-3.0 | 0.3-1.1 | 0.07-0.53; two high bins 1.5-5.5 | 0.9-3.5 | 0.3-0.8; continued
+2.1-12.4 | 1.2-7.0 | 0.5-1.2. The central forms
+c30, c12 and c40 of high-mass bins below 5 Mpc/*h* are off by tens of per cent, as at *z* = 0.25: they are small
+differences of the moments about zero. Read m30, m12, m40, m22 and m04.
+
+Bins of 0.1 dex, ΛCDM (the range over the three redshifts):
+
+| moment | two low bins | two high bins | continued |
+|---|---|---|---|
+| m10 | 0.4-0.5 \| 0.2-0.3 \| 0.3-0.4 | 1.0-1.3 \| 1.0-1.1 \| 0.7-0.8 | 1.0-1.3 \| 0.8-1.1 \| 0.7-0.8 |
+| c20 | 3.0-3.4 \| 0.6-0.7 \| 0.1-0.2 | 29-49 \| 4.6-6.8 \| 0.6 | 20-23 \| 3.5-5.4 \| 0.7-0.9 |
+| c02 | 1.8-1.9 \| 0.6-1.0 \| 0.1-0.2 | 8.7-12.5 \| 2.3-3.7 \| 0.5-0.6 | 6.8-10.2 \| 2.4-4.3 \| 0.6-1.0 |
+
+A bin of 0.1 dex holds a small part of its thresholds' pairs, so the differencing enlarges the emulators' errors
+(`enlargement`); c20 of two narrow high-mass bins inside 5 Mpc/*h* is not usable cell by cell.
+
+F5 at *z* = 0.748, bins of 0.3 dex:
+
+| moment | two low bins | two high bins | continued |
+|---|---|---|---|
+| m10 | 0.38 \| 0.41 \| 1.20 | 0.45 \| 0.51 \| 0.49 | 0.43 \| 0.62 \| 0.47 |
+| c20 | 2.6 \| 0.56 \| 0.33 | 52 \| 7.2 \| 0.44 | 23 \| 5.4 \| 0.8 |
+| c02 | 2.1 \| 1.1 \| 0.5 | 7.9 \| 0.9 \| 0.4 | 6.3 \| 1.8 \| 0.5 |
+
+**Reading.** For ΛCDM the mass bins at these redshifts, the interpolated one included, are about as good as the
+*z* = 0.25 statement of these labels. F5 at *z* = 0.748 is worse in two places: c20 of high-mass bins inside
+20 Mpc/*h* (the F5 c20 emulator of sparse samples at that redshift) and m10 of low-mass bins at 20-60 Mpc/*h* (the F5
+m10 emulator is 1.2 per cent small in size there). Both are weak points of the threshold emulators, not of the
+conversion.
+
+**Not tested:** F6; F5 at any other redshift; separations beyond 60.9 Mpc/*h* and below 2 Mpc/*h*; mass edges above
+10^14.4 *M*⊙/*h*; other cosmologies (the mass function at the fiducial cosmology is built from the same run, so the
+mass-to-density step is not tested independently); the conversion alone on measured threshold samples at these
+redshifts (it is tested through galaxy samples in `analysis/hod_velocity_ptemu_redshift_20261221_v1/`).
+
+The numbers are those of ptbackbone's record; `analysis/vel_massbin_redshift_20261221_v1/quoted_numbers.txt` prints
+them again from it, class by class.
+
+### Limits of the mass bins at these redshifts
+
+- **A step at *z* = 0.2558 for bins with an edge beyond the trained samples.** The threshold velocity labels step
+  there, where their interpolation takes over from the emulators of *z* = 0.25
+  ([above](#known-limits_1)): up to 0.2558 c20 of a sparser sample follows the ratio measured at *z* = 0.25, from
+  there on the *z* = 0.25 end of the interpolation is the rule. A mass bin with such an edge carries this step.
+  Measured for bins of 0.3 dex from 10^12.7 to 10^14.5 *M*⊙/*h* at one cosmology per gravity model, at 5-60 Mpc/*h*
+  (the labels asked at *z* = 0.2557 and 0.2559; `step_massbin_<gravity>.json` of the record): c20 of the bin pairs
+  with such an edge steps by 0.3-0.5 per cent in the median and by up to 36-40 per cent in single cells; the other
+  moments by 0.01-0.11 per cent (single cells up to 1.2). Bins inside the trained samples step by 0.007-0.15 per cent
+  (median over the cells, by moment; single cells up to 0.7). The step of a threshold pair with a sparser sample is
+  larger (4.6 and 6.4 per cent in c20 for ΛCDM and fRn1). A likely reason for the smaller median here, not checked: the sums of the continued
+  sample are a small part of the sums of such a bin (in this test the continued edge is the upper edge of the top
+  bin only).
+- **A second, smaller step at *z* = 0.255**, where the registry stops answering with the labels released at
+  *z* = 0.25. From there on the mass function is that of the redshift asked for (trained to 10^14.2 *M*⊙/*h* and
+  continued above; the one released at *z* = 0.25 is trained to 10^14.7), so the densities of the mass edges change
+  slightly. Measured in the same way (*z* = 0.2549 and 0.2551): 0.002-0.07 per cent in the median for every moment,
+  at most 0.4 per cent in a cell.
+- Between two trained redshifts a threshold cell is empty where it is inside the minimum pair separation at either
+  neighbouring trained redshift; such a corner counts as zero pairs, as at *z* = 0.25.
+- All four trained redshifts enter every interpolated answer of the threshold labels, so the corner that their
+  *z* = 1.00 emulators refuse (Ω_m above about 0.31 with S_8 within 0.02 of the lower edge 0.65, outside the limits
+  accuracy is quoted in) is refused at every interpolated redshift too. This is the threshold labels' limit; it was
+  not tried for the mass bins.
+- Samples sparser than the trained edge between *z* = 0.25 and 0.505: the default mixes the rule (the *z* = 0.25 end)
+  with the measured ratio (the 0.5054 end); not tested, neither for threshold samples nor for mass bins.
+- The limits of the threshold labels at these redshifts hold here too
+  ([trained redshifts](#known-limits), [between them](#known-limits_1)); `validity["threshold_emulators"]` carries
+  their records.
+- What the list "Not tested" above names.
+
+### Refusals
+
+| request | error |
+|---|---|
+| a redshift below 0.245 or above 1.00 | `RedshiftNotServed` (a `FileNotFoundError` and a `ValueError`): "vel_massbin_m10 is served from z = 0.25 to 1.0 (true redshift)" |
+| `tables="runtime"` away from 0.25 | `ValueError` (only the fast theory tables there) |
+| `return_var=True` | `NotImplementedError` |
+| `continuation=` or any other keyword of the threshold labels | `TypeError` (the default continuation is used) |
+| a lowest edge below 10^12.5 *M*⊙/*h* away from 0.25 | `ValueError` from the mass function |
+| a lowest edge denser than the densest trained sample; an edge sparser than lg *n* = −7.38 | `ValueError` |
+| a cosmology outside the training design, or one the fast tables of a trained redshift in use do not cover | `RangeError` (a `ValueError`) |
+| a registry without the emulators of the other redshifts | `FileNotFoundError` that names the missing emulator of `vel_nbar_pt_…`, as before |
+
+The `_mixed37` labels stay at *z* = 0.25.
+
+### What was released and checked
+
+Code only: no emulator file and no entry was added; the inventory has 148 entries, each with the sha256 it had.
+`haloemu/registry.py` lets the thirteen labels read the three kinds of labels at another redshift
+(`VEL_RECIPES_AT_REDSHIFT`); `haloemu/properties/vel_massbin.py` adds the record of that redshift to the result
+(`for_redshift`, `ACCURACY_REDSHIFT`, `LIMITS_REDSHIFT`, `STATUS_LABELS_REDSHIFT`). The recipe `convert` is not
+changed. Checked from a fresh `Registry()`:
+
+- away from *z* = 0.25 the labels return the arrays of `convert` called directly with the labels loaded at that
+  redshift, made before any edit. Both gravity models, two cosmologies each inside the limits above, *z* = 0.2557,
+  0.30, 0.45, 0.5054, 0.62, 0.7482, 0.88 and 0.9990, three sets of mass edges (the default; 0.3 dex up to 10^14.5;
+  uneven up to 10^14.45: the last two with edges beyond the trained samples), the 13 labels, `allow_unvalidated`
+  False and True: 962 calls, 17,908 arrays, all identical. 26 more calls, with an edge sparser than lg *n* = −7.38,
+  are refused with the same sentence on both sides;
+- at *z* = 0.25 every array (8,712) and every text of 468 calls is identical to before: both gravity models, two
+  cosmologies, the same three sets of edges, the 13 labels, `allow_unvalidated` False and True, *z* = 0.25 and
+  0.246, 0.2538, 0.2549 inside the registry's tolerance;
+- `Registry().check()` finds no problem (112 trained entries); the existing tests of the mass-bin labels pass with
+  the counts they had. One older test fails because of this change and was left as it is
+  (`test_hmf_redshift.py::test_products_of_z025_still_refuse_other_redshifts` asserts that `vel_massbin_m10` is
+  refused at *z* = 0.5); the record has a prepared edit.
+
+Record: `analysis/vel_massbin_redshift_20261221_v1/` (`README.md`, `commands.md`, `acceptance.json`); tests
+`haloemu/tests/test_vel_massbin_redshift.py`.

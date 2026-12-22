@@ -1,7 +1,7 @@
-# Copied from ptbackbone ptbb/tabemu/blocks.py (commit 2472e67, sha256 969c20e4b5dfc9a2308c5520f74031e5c5e96cdcf5edbaa8b76c8b7a3ca18140) for haloemu's pt emulators
-# (haloemu/properties/pt_backbone/tabemu_blocks.py; the transplant of the table emulator, 2026-11-19). Only the import lines marked below were changed (relative
-# imports inside this subpackage); nothing else was edited. Origin: ptbackbone.
-# point_path, collect, cache_path and stacked read the files of ptbackbone's training campaign (its data root): haloemu never calls them.
+# Copied from ptbackbone ptbb/tabemu/blocks.py (commit 2f4448a, sha256 52e1d448887c0d7b4db26467ea1ec5d8ab69484ae49c5fa0e93b1b2a18e89f6b) for haloemu's pt emulators
+# (haloemu/properties/pt_backbone/tabemu_blocks.py; copied again on 2026-12-19 for the new redshifts: it replaces the copy of commit 2472e67, sha256 969c20e4b5dfc9a2308c5520f74031e5c5e96cdcf5edbaa8b76c8b7a3ca18140). Only the import lines marked below were changed (relative
+# imports inside this subpackage); nothing else was edited. Origin: <data>/ptbackbone (branch xi-z0505-20261217).
+# point_path, left_out, collect, cache_path and stacked read the files of ptbackbone's training campaigns (its data root): haloemu never calls them.
 """The blocks of the theory inputs that the table emulator emulates (plan reports/TABEMU_PLAN_20261118.md sections 3 and 5), and the
 stacked arrays of the campaign's per-point files.
 
@@ -36,6 +36,8 @@ import os
 
 import numpy as np
 
+from .redshifts import tabemu_dir  # haloemu: relative import (the same function as ptbb/config.py)
+from .source import load_config  # haloemu: relative import (haloemu's stand-in: it raises)
 from . import tabemu_exact as exact  # haloemu: relative import
 
 T_NAMES = exact.T_NAMES
@@ -138,7 +140,17 @@ def assemble(gravity: str, theta, curves: dict, grids: dict, z: float = None) ->
 
 # ---------------------------------------------------------------- the campaign's files, stacked
 def point_path(root: str, gravity: str, which: str, row: int) -> str:
-    return os.path.join(root, "tabemu", gravity, which, f"p{int(row):04d}.npz")
+    return os.path.join(root, tabemu_dir(), gravity, which, f"p{int(row):04d}.npz")
+
+
+def left_out(root: str, gravity: str, which: str) -> np.ndarray:
+    """Rows of a set that are left out of the stacked arrays: <root>/<folder>/design/left_out_<gravity>.json, {"<set>": [rows], "reason": ...}. No file: none.
+    (2026-12-19: three f(R) training points at z = 0.505 that the exact code refuses, all outside the judged limits of the cosmology.)"""
+    p = os.path.join(root, tabemu_dir(), "design", f"left_out_{gravity}.json")
+    if not os.path.exists(p):
+        return np.zeros(0, int)
+    with open(p) as f:
+        return np.asarray(json.load(f).get(which, []), int)
 
 
 def collect(root: str, gravity: str, which: str, rows=None, verbose: bool = True) -> dict:
@@ -146,16 +158,18 @@ def collect(root: str, gravity: str, which: str, rows=None, verbose: bool = True
     the grids, the growth scalars [n, 4] (checked against growth_scalars), the switches of each point (k_rows_dropped, the zeroed
     tails as a json string; for fRn1 also the ZA build's) and, for fRn1, the LCDM twin's pieces. Every identity the emulated dict
     relies on is asserted at every point: the grids, the symmetry, the zero entries, the two dependent counterterm tables."""
-    with np.load(os.path.join(root, "tabemu", "design", f"design_{gravity}.npz")) as d:
+    with np.load(os.path.join(root, tabemu_dir(), "design", f"design_{gravity}.npz")) as d:
         TH = np.asarray(d[which], float)
-    rows = np.arange(len(TH)) if rows is None else np.asarray(rows, int)
+    rows = np.setdiff1d(np.arange(len(TH)), left_out(root, gravity, which)) if rows is None else np.asarray(rows, int)
     S = specs(gravity)
+    z_folder = float(load_config()["simulation"]["redshift_exact"])
     Y = {s["name"]: [] for s in S}
     grids, gs, drop, tails, tw = None, [], [], [], {q: [] for q in ("xi", "xibar", "psi_r", "psi_perp", "sigma_u2")}
     za_drop, za_tails, extra = [], [], {"za_check_rel": [], "za_check_su2": []}
     for n, row in enumerate(rows):
         inp = exact.load(point_path(root, gravity, which, row))
         assert inp["gravity"] == gravity and np.array_equal(inp["theta"], TH[row]), (gravity, which, row)
+        assert abs(float(inp["z"]) - z_folder) < 1e-9, f"{which}:{row}: z = {inp['z']}, the redshift in force is {z_folder}"
         g = {k: inp[k] for k in ("r_lat", "r_lin", "lin_k")}
         if grids is None:
             grids = g
@@ -199,12 +213,15 @@ def collect(root: str, gravity: str, which: str, rows=None, verbose: bool = True
 
 
 def cache_path(root: str, gravity: str, which: str) -> str:
-    return os.path.join(root, "tabemu", "emulator", "cache", f"{gravity}_{which}.npz")
+    return os.path.join(root, tabemu_dir(), "emulator", "cache", f"{gravity}_{which}.npz")
 
 
 def stacked(root: str, gravity: str, which: str, rebuild: bool = False, verbose: bool = True) -> dict:
     """collect() through a cache on the data root (<root>/tabemu/emulator/cache/<gravity>_<set>.npz, uncompressed; it can be deleted)."""
     p = cache_path(root, gravity, which)
+    if not rebuild and os.path.exists(p):          # a stack made before the left-out list changed is built again
+        with np.load(p, allow_pickle=False) as d, np.load(os.path.join(root, tabemu_dir(), "design", f"design_{gravity}.npz")) as des:
+            rebuild = not np.array_equal(d["rows"], np.setdiff1d(np.arange(len(des[which])), left_out(root, gravity, which)))
     if rebuild or not os.path.exists(p):
         out = collect(root, gravity, which, verbose=verbose)
         os.makedirs(os.path.dirname(p), exist_ok=True)

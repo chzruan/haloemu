@@ -45,4 +45,25 @@ def load_config(*args, **kwargs):
                        "stored under haloemu/artifacts by haloemu.properties.pt_backbone.threshold (Registry.load)")
 
 
-__all__ = ["GRID_ARRAYS", "grid", "grid_from_arrays", "load_config"]
+class _NotRead:
+    """Stands where a copied file imports a ptbackbone module that reads data haloemu does not read: any use raises."""
+
+    def __init__(self, name: str, what: str):
+        self._name, self._what = name, what
+
+    def __getattr__(self, attr):
+        raise RuntimeError(f"haloemu does not read {self._what} ({self._name}.{attr}): the emulators of the new redshifts are built from "
+                           "the files stored under haloemu/artifacts by haloemu.properties.pt_backbone.threshold_redshift (Registry.load)")
+
+
+#: haloemu's stand-in for ``ptbb.zdata`` (halocat's density products at the redshifts 0.50, 0.75, 1.00), which the copied
+#: ``XiHHz.__init__`` reads for the grid (since 2026-12-19; haloemu never calls that constructor: the grid is stored with the
+#: released emulators)
+zdata = _NotRead("ptbb.zdata", "halocat's density products through ptbackbone")
+#: haloemu's stand-in for ``ptbb.velthr.zsource`` (halocat's velocity products at the redshifts 0.50, 0.75, 1.00), which the copied
+#: ``VelThrz.__init__`` reads for the velocity grid (since 2026-12-21; haloemu never calls that constructor: the grid is stored
+#: with the released velocity emulators, :mod:`.velocity_redshift`)
+zsource = _NotRead("ptbb.velthr.zsource", "halocat's velocity products through ptbackbone")
+
+
+__all__ = ["GRID_ARRAYS", "grid", "grid_from_arrays", "load_config", "zdata", "zsource"]

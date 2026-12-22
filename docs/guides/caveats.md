@@ -226,9 +226,16 @@ served". As served, F5 at 30-52 Mpc/*h* has a mean offset of −0.64 per cent an
 
 ## Redshift coverage
 
-Only **z = 0.25** (all properties) and **z = 0.00** (matter sector: `hmf`,
-`pk_mm`, `xi_mm`) are registered. Other redshifts raise — the registry snaps only
-within `Z_TOL = 0.005`.
+**z = 0.25** has all properties, **z = 0.00** the matter sector (`hmf`, `pk_mm`,
+`xi_mm`). The mass function `hmf` is also served at
+[any redshift from 0.25 to 1.00](../properties/hmf.md#any-redshift-from-025-to-100)
+(since 2026-12-17), where z is the true redshift. Everything else raises — the
+registry snaps only within `Z_TOL = 0.005`.
+
+Limits of `hmf` between z = 0.25 and 1.00: from about z = 0.75 upward the
+extrapolation above 10^14.7 is too high (8–29 per cent at 10^14.8–10^14.9 for z ≥ 0.85,
+two to three errors of the fiducial runs); below 10^12.5 it is untested; f(R)
+is tested there at F5 and F6 only.
 
 ## Parameter conventions
 
