@@ -27,6 +27,7 @@ predictions take well under a second.
 | `xi_hh_massbin` | halo correlation function in mass bins (converted from the above) | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
 | `vel_nbar_pt_<moment>` | pairwise velocity moments of the density-selected samples: `m10`, `c20`, `c02`, `m30`, `m12`, `c30`, `c12`, `m40`, `m22`, `m04`, `c40`, `c22`, `c04` | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
 | `vel_massbin_<moment>` | the same velocity moments in mass bins | `LCDM`, `fRn1` | any from 0.25 to 1.00 |
+| `vel_massbin_onesided` (also `vel_nbar_pt_onesided`, `vel_nbar_pt_onesided_second`) | one-sided velocities of halo pairs, in mass bins and for the density-selected samples: the mean velocity of each member of a pair towards its partner and its mean square velocity along and across the pair | `LCDM`, `fRn1` | 0.25 |
 
 `haloemu list` prints every released key. Where a key is served at "any"
 redshift from 0.25 to 1.00, pass the redshift itself (for example 0.6): the
@@ -66,7 +67,7 @@ Predictions outside this range are extrapolations.
 git clone https://github.com/chzruan/haloemu.git
 cd haloemu
 pip install -e .
-haloemu download        # the trained emulator files: one archive of 913 MB
+haloemu download        # the trained emulator files: one archive of 936 MB
 ```
 
 The trained emulator files are not kept in the git repository. `haloemu

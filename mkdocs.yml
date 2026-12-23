@@ -73,6 +73,7 @@ nav:
       - Halo velocity dispersion — halo_dispersion: properties/halo-dispersion.md
       - Density-threshold emulators — b_nbar_pt, xi_hh_nbar_pt: properties/pt-backbone.md
       - Density-threshold pairwise velocities — vel_nbar_pt_<moment>: properties/pt-velocity.md
+      - One-sided velocities of halo pairs — vel_massbin_onesided: properties/onesided-velocity.md
   - f(R) gravity: frn1.md
   - Guides:
       - Predicting: guides/predicting.md

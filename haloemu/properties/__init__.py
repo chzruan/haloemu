@@ -105,6 +105,23 @@ PROPERTY_MODULES = {
                                 "VelNbarPtC20Mixed37Property"),
     "vel_nbar_pt_c02_mixed37": ("haloemu.properties.pt_backbone_velocity_property",
                                 "VelNbarPtC02Mixed37Property"),
+    # the one-sided velocities of halo pairs (2026-12-22; LCDM and fRn1,
+    # z = 0.25 only): the velocity of EACH member of a pair towards its
+    # partner, w[i, j] = -m10[i, j] * share[i, j]. The share (the part of
+    # the pair's infall carried by each member) is the trained label; the
+    # recipe multiplies it with vel_nbar_pt_m10
+    "vel_nbar_pt_onesided_share": ("haloemu.properties.pt_velocity_onesided_property",
+                                   "VelNbarPtOnesidedShareProperty"),
+    "vel_nbar_pt_onesided": ("haloemu.properties.pt_velocity_onesided_property",
+                             "VelNbarPtOnesidedProperty"),
+    # the mean square velocity of one member of a pair, along the pair and
+    # across it (trained; later on 2026-12-22), and the three one-sided
+    # quantities in mass bins (a recipe: the threshold-to-bin conversion for
+    # ordered pairs, with xi_hh_nbar_pt and hmf): what the kSZ halo model needs
+    "vel_nbar_pt_onesided_second": ("haloemu.properties.pt_velocity_onesided_property",
+                                    "VelNbarPtOnesidedSecondProperty"),
+    "vel_massbin_onesided": ("haloemu.properties.vel_massbin_onesided",
+                             "VelMassBinOnesidedProperty"),
     # the table emulator of the theory inputs of the five pt labels above
     # (ptbackbone's tabemu, released 2026-11-19; LCDM and fRn1, z = 0.25):
     # the bias anchor's linear P(k), the LPT and lattice tables, the linear

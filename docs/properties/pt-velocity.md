@@ -2099,3 +2099,9 @@ changed. Checked from a fresh `Registry()`:
 
 Record: `analysis/vel_massbin_redshift_20261221_v1/` (`README.md`, `commands.md`, `acceptance.json`); tests
 `haloemu/tests/test_vel_massbin_redshift.py`.
+
+## One-sided velocities (added 2026-12-22)
+
+The velocity of each member of a pair towards its partner, `w[i, j] = -m10[i, j] × share[i, j]` with the `m10` of this
+page and an emulated share, is the label `vel_nbar_pt_onesided` (ΛCDM and *f(R)*, *z* = 0.25 only): see
+[One-sided velocities of halo pairs](onesided-velocity.md). `vel_nbar_pt_m10` itself is unchanged.

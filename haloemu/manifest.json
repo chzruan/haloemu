@@ -5239,6 +5239,140 @@
       "meta_path": "artifacts/vel_massbin_m40/fRn1/z0.25/meta.json"
     },
     {
+      "key": "vel_massbin_onesided/LCDM/z0.25",
+      "property": "vel_massbin_onesided",
+      "gravity": "LCDM",
+      "redshift": 0.25,
+      "kind": "derived",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "69fd921202a157a83fc8244866e9ef56e910ba2d506440a790a3b68a6eec56e7"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "cdcf0a087df6243a014aa6fd6ec7ebc120be784af5c5948af96a5f98f36e887b"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_second",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "d01968b5fe0d820b788fc38c7eba262eca5d9bafc0304218bf7eb29653b14924"
+        },
+        {
+          "property": "xi_hh_nbar_pt",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "0c8512236a653e89f34f950316d7236199020c969f0c1fb82963e714ebdd1049"
+        },
+        {
+          "property": "hmf",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "0c75dd4d08b83e42be24f3428d56e657c9cbe7d40efba01d04fedb7279c3e784"
+        }
+      ],
+      "accuracy": {
+        "statement": {
+          "how_to_read": "tables[bins][run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent, the median noise of the measurement, the median signed offset. Measured: mass-rank bins of the LCDM, F5 and F6 fiducial runs, boxes 6-100 (the haloes between halocat's samples; three samples per bin, about 0.2 dex in mass, or one, about 0.07 dex; top bin open); the edges given as densities. Classes by the member's and the partner's bin: light = below about 10^13.6 Msun/h (lg n >= -4.1), middle = 10^13.6 to 10^14.4, heavy = above 10^14.4 (one of the five rarest samples); 'cells with a corner built by the rule' are counted apart too",
+          "summary": "BINS OF ABOUT 0.2 DEX, median ; 95th percentile in per cent, ranges over the three runs, at 2.1-5 / 5-20 / 20-60 Mpc/h. w: light member with a light or middle partner 0.7-1.1 ; 2.8-3.8 / 0.3-0.8 ; 1.2-2.1 / 0.2-0.8 ; 0.6-1.9; light member with heavy partner 1.1-2.0 ; 4.2-4.9 / 0.8-1.6 ; 2.3-3.5 / 1.0-1.7 ; 2.5-3.4; middle member 2.3-3.4 ; 7.8-16.6 / 1.1-2.9 ; 5.1-10.0 / 0.5-1.7 ; 1.8-5.4; heavy member 4.2-10.4 ; 9.8-52 / 2.2-4.3 ; 7.1-17.5 / 1.3-3.8 ; 4.2-7.9. par: light member 0.2-1.3 ; 0.8-3.5 / 0.2-0.9 ; 0.5-2.6 / 0.2-0.7 ; 0.3-1.5; middle or heavy member with a light partner 0.8-1.6 ; 2.6-5.3 / 0.3-1.2 ; 1.5-3.5 / 0.3-0.6 ; 0.9-1.3; two bins above 10^13.6 2.0-7.7 ; 12.5-41 / 1.0-5.2 ; 4.5-13.1 / 0.5-3.2 ; 2.5-9.5. perp: as par or better (two bins above 10^13.6: 1.5-7.2 ; 10.8-32 / 0.8-4.5 ; 3.3-13.4 / 0.4-1.9 ; 1.5-4.2). A bin with itself: medians 0.4-1.6, 95th percentile 6-22 below 20 Mpc/h. CELLS WITH A CORNER BUILT BY THE RULE (pairs of two bins above about 10^14, inside about 12 Mpc/h; 303 of 6062 cells for these bins): w 4.1-5.7 ; 14-20, par 6.2-10.8 ; 16-56, perp 5.2-7.8 ; 14-30. BINS OF ABOUT 0.07 DEX: two to four times worse (tables). The measurement's own noise is a third to two thirds of the medians in most classes",
+          "impossible_values": "the four-corner difference can give values no set of pairs has; they are returned as they come and marked (par_not_positive, perp_not_positive, var_par_negative). At the LCDM fiducial with 0.2-dex bins: 3, 0 and 14 of 6062 cells (0, 0 and 10 beyond 2.1 Mpc/h), all in pairs of two bins above about 10^14.3; with 0.07-dex bins 146, 106 and 235 of 54653. Before the review's fix: 24, 18 and 66; 849, 614 and 1456",
+          "pair_weights": "N_bin against the measured pair counts (LCDM; F5 up to twice that): median ; 95th percentile 1.0 ; 9.5 per cent at 2.1-5 Mpc/h, 0.3 ; 3.3 at 5-20, 0.06 ; 0.7 at 20-60 for 0.2-dex bins; below 2.1 Mpc/h 3 ; 50 (near the minimum pair separation of cluster pairs the weights are off by large factors)",
+          "sums_over_bins": "errors of single bin pairs largely cancel in a sum over all bins (adding bins undoes the differencing). Reviewer C, before the fix of the fill: the central-central kSZ sum with optical depth ~ M^0, M, M^1.5 was within 1.3 sigma (under 1 per cent) of the measured one from 4 Mpc/h and -1.4 to -2.1 per cent at 2.4 Mpc/h",
+          "small_separations": "shells centred below 2.12 Mpc/h (marked small_r; vel_massbin_m10 returns NaN there by default): light bins 0.5-0.9 per cent (median); with a middle or heavy bin not reliable (the measured bins hold pairs inside the minimum separation that the recipe counts as zero)",
+          "offsets": "w of the heavier member is low inside 5 Mpc/h by 1-6 per cent in all three runs (an offset, not scatter: it does not average out in a sum; reviewer C, before the fix of the fill)",
+          "mass_to_density": "tested by reviewer C at the three fiducial cosmologies with the samples' own mass cuts as edges: the mass function is within -0.6 to +0.2 per cent of the samples' densities and changes w, par, perp by 0.00-0.16 per cent. Away from the fiducial cosmologies: not tested against measured bins",
+          "between_samples": "bins not bounded by the samples: with every second sample left out (twice the served spacing) the interpolation error is below the measurement noise; bins bounded by the samples are close to the worst case, because the error of narrow bins is the scatter between neighbouring samples of the threshold quantities, enlarged by the differencing by about n(>= lower edge) / n_bin ('enlargement')",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only",
+          "edges between lg n = -2.905 and -7.38 at the requested cosmology (about 10^12.55 to 10^15.0 Msun/h at the fiducial); the last edge may be inf (every halo above the last finite edge). An edge sparser than lg n = -6.031 (above 10^14.6 Msun/h at the fiducial, 10^14.36 to 10^14.77 inside the limits set from observations) is served by the continuation measured in the LCDM fiducial boxes (edge_continued, continued_corner): tested at the three fiducial cosmologies (LCDM, F5, F6) and at no other (the same realisations in all three, so the noise of the fit is not in these tests: 2-4 per cent in w of a member of the heaviest bins, under 1 for a light halo towards them, common to every bin above 10^14.6); w of a light halo towards a bin above 10^14.6 is 1-3 per cent low in LCDM, 3-4 in F5 and 0-3 in F6 at 5-60 Mpc/h (m10's own continuation); inside 3.5 Mpc/h w and par of a lighter halo next to such haloes are 4-66 per cent HIGH (threshold samples; the continuation's limits)",
+          "lg n = -7.38 is 10^15.0 Msun/h at the fiducial cosmology but 10^14.74 to 10^15.22 inside the limits set from observations: a finite edge at 10^15.0 is refused at 6 of 10 such cosmologies, at 10^14.9 at 1 of 4, at 10^14.8 at 1 of 25, at 10^14.7 at none. When the cosmology varies, end the edges with inf and put no finite edge above 10^14.7",
+          "accuracy measured at the three fiducial runs only, for bins bounded by the samples; single bin pairs are worse than the medians: read the 95th percentiles",
+          "pairs of two bins above about 10^14 Msun/h inside about 12 Mpc/h (24 Mpc/h for bins of 0.07 dex) rest on the rule for cells without a trained value (marked filled_corner): 4-11 per cent off (median), up to 56 at the 95th percentile; for sums over bins, not for single bin pairs",
+          "shells below 2.12 Mpc/h (small_r) are returned, unlike vel_massbin_m10's default; with a bin above about 10^13.6 Msun/h they are not reliable, and some cells starting below 2.2 Mpc/h have no value although the bins hold pairs (no_value): a sum over bins loses them",
+          "var_par = par - w^2 is not reliable where w^2 is close to par: a light or middle member with a heavy partner below about 5 Mpc/h, and the cells marked var_par_negative",
+          "an edge sparser than lg n = -5.542 uses the continuation of vel_nbar_pt_m10 and xi_hh_nbar_pt beyond their trained edge",
+          "w of the member in the heavier bin is small (20-100 km/s) and a difference of larger numbers: 2-10 per cent off (median) for 0.2-dex bins below 5 Mpc/h, more for narrower bins",
+          "no covariance between the two members: it would have to be formed from vel_massbin_c20, vel_massbin_c02 and both orders of par and perp, a difference of large numbers that was not tested"
+        ],
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "meta_path": "artifacts/vel_massbin_onesided/LCDM/z0.25/meta.json"
+    },
+    {
+      "key": "vel_massbin_onesided/fRn1/z0.25",
+      "property": "vel_massbin_onesided",
+      "gravity": "fRn1",
+      "redshift": 0.25,
+      "kind": "derived",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "2e36fa2cad72b63f53880c926f2d7993430802ce2255594b435634480aaadfe0"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "3ce2dc17397855c049683acef01bf3f38f6ee446a0b00577c8cd8d7b978170a7"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_second",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "b839b38e3ef899ec8c0fe60468828f3bad62f5b146da985121bcf86b92877ab9"
+        },
+        {
+          "property": "xi_hh_nbar_pt",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "5bffc2dc431da9e4ba2005c8643b25985ee0e1df608ae39e990a4c70157ceb6d"
+        },
+        {
+          "property": "hmf",
+          "dep_kind": "predict-time",
+          "pinned_sha256": "b3941887903c4f3eccbe0596998b04a5f22b4d7ecf47c834c72b834881398826"
+        }
+      ],
+      "accuracy": {
+        "statement": {
+          "how_to_read": "tables[bins][run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent, the median noise of the measurement, the median signed offset. Measured: mass-rank bins of the LCDM, F5 and F6 fiducial runs, boxes 6-100 (the haloes between halocat's samples; three samples per bin, about 0.2 dex in mass, or one, about 0.07 dex; top bin open); the edges given as densities. Classes by the member's and the partner's bin: light = below about 10^13.6 Msun/h (lg n >= -4.1), middle = 10^13.6 to 10^14.4, heavy = above 10^14.4 (one of the five rarest samples); 'cells with a corner built by the rule' are counted apart too",
+          "summary": "BINS OF ABOUT 0.2 DEX, median ; 95th percentile in per cent, ranges over the three runs, at 2.1-5 / 5-20 / 20-60 Mpc/h. w: light member with a light or middle partner 0.7-1.1 ; 2.8-3.8 / 0.3-0.8 ; 1.2-2.1 / 0.2-0.8 ; 0.6-1.9; light member with heavy partner 1.1-2.0 ; 4.2-4.9 / 0.8-1.6 ; 2.3-3.5 / 1.0-1.7 ; 2.5-3.4; middle member 2.3-3.4 ; 7.8-16.6 / 1.1-2.9 ; 5.1-10.0 / 0.5-1.7 ; 1.8-5.4; heavy member 4.2-10.4 ; 9.8-52 / 2.2-4.3 ; 7.1-17.5 / 1.3-3.8 ; 4.2-7.9. par: light member 0.2-1.3 ; 0.8-3.5 / 0.2-0.9 ; 0.5-2.6 / 0.2-0.7 ; 0.3-1.5; middle or heavy member with a light partner 0.8-1.6 ; 2.6-5.3 / 0.3-1.2 ; 1.5-3.5 / 0.3-0.6 ; 0.9-1.3; two bins above 10^13.6 2.0-7.7 ; 12.5-41 / 1.0-5.2 ; 4.5-13.1 / 0.5-3.2 ; 2.5-9.5. perp: as par or better (two bins above 10^13.6: 1.5-7.2 ; 10.8-32 / 0.8-4.5 ; 3.3-13.4 / 0.4-1.9 ; 1.5-4.2). A bin with itself: medians 0.4-1.6, 95th percentile 6-22 below 20 Mpc/h. CELLS WITH A CORNER BUILT BY THE RULE (pairs of two bins above about 10^14, inside about 12 Mpc/h; 303 of 6062 cells for these bins): w 4.1-5.7 ; 14-20, par 6.2-10.8 ; 16-56, perp 5.2-7.8 ; 14-30. BINS OF ABOUT 0.07 DEX: two to four times worse (tables). The measurement's own noise is a third to two thirds of the medians in most classes",
+          "impossible_values": "the four-corner difference can give values no set of pairs has; they are returned as they come and marked (par_not_positive, perp_not_positive, var_par_negative). At the LCDM fiducial with 0.2-dex bins: 3, 0 and 14 of 6062 cells (0, 0 and 10 beyond 2.1 Mpc/h), all in pairs of two bins above about 10^14.3; with 0.07-dex bins 146, 106 and 235 of 54653. Before the review's fix: 24, 18 and 66; 849, 614 and 1456",
+          "pair_weights": "N_bin against the measured pair counts (LCDM; F5 up to twice that): median ; 95th percentile 1.0 ; 9.5 per cent at 2.1-5 Mpc/h, 0.3 ; 3.3 at 5-20, 0.06 ; 0.7 at 20-60 for 0.2-dex bins; below 2.1 Mpc/h 3 ; 50 (near the minimum pair separation of cluster pairs the weights are off by large factors)",
+          "sums_over_bins": "errors of single bin pairs largely cancel in a sum over all bins (adding bins undoes the differencing). Reviewer C, before the fix of the fill: the central-central kSZ sum with optical depth ~ M^0, M, M^1.5 was within 1.3 sigma (under 1 per cent) of the measured one from 4 Mpc/h and -1.4 to -2.1 per cent at 2.4 Mpc/h",
+          "small_separations": "shells centred below 2.12 Mpc/h (marked small_r; vel_massbin_m10 returns NaN there by default): light bins 0.5-0.9 per cent (median); with a middle or heavy bin not reliable (the measured bins hold pairs inside the minimum separation that the recipe counts as zero)",
+          "offsets": "w of the heavier member is low inside 5 Mpc/h by 1-6 per cent in all three runs (an offset, not scatter: it does not average out in a sum; reviewer C, before the fix of the fill)",
+          "mass_to_density": "tested by reviewer C at the three fiducial cosmologies with the samples' own mass cuts as edges: the mass function is within -0.6 to +0.2 per cent of the samples' densities and changes w, par, perp by 0.00-0.16 per cent. Away from the fiducial cosmologies: not tested against measured bins",
+          "between_samples": "bins not bounded by the samples: with every second sample left out (twice the served spacing) the interpolation error is below the measurement noise; bins bounded by the samples are close to the worst case, because the error of narrow bins is the scatter between neighbouring samples of the threshold quantities, enlarged by the differencing by about n(>= lower edge) / n_bin ('enlargement')",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only",
+          "edges between lg n = -2.905 and -7.38 at the requested cosmology (about 10^12.55 to 10^15.0 Msun/h at the fiducial); the last edge may be inf (every halo above the last finite edge). An edge sparser than lg n = -6.031 (above 10^14.6 Msun/h at the fiducial, 10^14.36 to 10^14.77 inside the limits set from observations) is served by the continuation measured in the LCDM fiducial boxes (edge_continued, continued_corner): tested at the three fiducial cosmologies (LCDM, F5, F6) and at no other (the same realisations in all three, so the noise of the fit is not in these tests: 2-4 per cent in w of a member of the heaviest bins, under 1 for a light halo towards them, common to every bin above 10^14.6); w of a light halo towards a bin above 10^14.6 is 1-3 per cent low in LCDM, 3-4 in F5 and 0-3 in F6 at 5-60 Mpc/h (m10's own continuation); inside 3.5 Mpc/h w and par of a lighter halo next to such haloes are 4-66 per cent HIGH (threshold samples; the continuation's limits)",
+          "lg n = -7.38 is 10^15.0 Msun/h at the fiducial cosmology but 10^14.74 to 10^15.22 inside the limits set from observations: a finite edge at 10^15.0 is refused at 6 of 10 such cosmologies, at 10^14.9 at 1 of 4, at 10^14.8 at 1 of 25, at 10^14.7 at none. When the cosmology varies, end the edges with inf and put no finite edge above 10^14.7",
+          "accuracy measured at the three fiducial runs only, for bins bounded by the samples; single bin pairs are worse than the medians: read the 95th percentiles",
+          "pairs of two bins above about 10^14 Msun/h inside about 12 Mpc/h (24 Mpc/h for bins of 0.07 dex) rest on the rule for cells without a trained value (marked filled_corner): 4-11 per cent off (median), up to 56 at the 95th percentile; for sums over bins, not for single bin pairs",
+          "shells below 2.12 Mpc/h (small_r) are returned, unlike vel_massbin_m10's default; with a bin above about 10^13.6 Msun/h they are not reliable, and some cells starting below 2.2 Mpc/h have no value although the bins hold pairs (no_value): a sum over bins loses them",
+          "var_par = par - w^2 is not reliable where w^2 is close to par: a light or middle member with a heavy partner below about 5 Mpc/h, and the cells marked var_par_negative",
+          "an edge sparser than lg n = -5.542 uses the continuation of vel_nbar_pt_m10 and xi_hh_nbar_pt beyond their trained edge",
+          "w of the member in the heavier bin is small (20-100 km/s) and a difference of larger numbers: 2-10 per cent off (median) for 0.2-dex bins below 5 Mpc/h, more for narrower bins",
+          "no covariance between the two members: it would have to be formed from vel_massbin_c20, vel_massbin_c02 and both orders of par and perp, a difference of large numbers that was not tested"
+        ],
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "meta_path": "artifacts/vel_massbin_onesided/fRn1/z0.25/meta.json"
+    },
+    {
       "key": "vel_nbar_pt_c02/LCDM/z0.25",
       "property": "vel_nbar_pt_c02",
       "gravity": "LCDM",
@@ -12865,6 +12999,372 @@
       "artifact_class": "haloemu.properties.pt_backbone.velocity_redshift.VelNbarPTMsumMdifNodeEmulator",
       "meta_path": "artifacts/vel_nbar_pt_msum_mdif_node/fRn1/z1.00/meta.json",
       "meta_sha256": "47415d4350fb3cad8296abed4b44c1bc8f58130f26ff0e59e416c4c92e02b31f"
+    },
+    {
+      "key": "vel_nbar_pt_onesided/LCDM/z0.25",
+      "property": "vel_nbar_pt_onesided",
+      "gravity": "LCDM",
+      "redshift": 0.25,
+      "kind": "derived",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "use": "m10, its empty cells and the minimum-separation mask",
+          "pinned_sha256": "69fd921202a157a83fc8244866e9ef56e910ba2d506440a790a3b68a6eec56e7"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "use": "the share",
+          "pinned_sha256": "cdcf0a087df6243a014aa6fd6ec7ebc120be784af5c5948af96a5f98f36e887b"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95",
+          "summary": "w (LCDM; F5 and F6 within a factor 1.5), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.6, 0.1 / 0.3, 0.1 / 0.3; sparse member with dense partner 1.0 / 5.6, 0.4 / 1.9, 0.2 / 0.8; rarest member with dense partner 4.1 / 10.4, 1.3 / 4.5, 0.9 / 3.1; two sparse samples 0.8 / 3.4, 0.7 / 3.1, 0.4 / 1.5. For the sparsest trained samples with a dense partner at 2.2-3.2 Mpc/h w of the massive member is 9-12 per cent low in all three runs (its share is small there, 0.05-0.1). Cells built by the rule (28 default samples): w 1.5 / 3.7 at 2.1-5 Mpc/h, 3.8 / 14.4 below 2.1",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538): no one-sided velocities are measured at another redshift",
+          "a cell (pair, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 25,924 of the 31,152 cells of the 33 samples (19,467 of 22,302 for the 28 default samples). The others are the innermost shells of two rare samples (up to 4.5 Mpc/h for two neighbouring sparse samples, 17.7 Mpc/h for the two rarest), every shell inside about 1-2 Mpc/h, and two single shells at 3.2 and 5.6 Mpc/h",
+          "cells built by the rule (marked 'filled'): tested on the measured pairs of the LCDM fiducial run only; as served they are within 1.5-4 per cent (median) in w from 2.1 Mpc/h and worse below; below about 1-2 Mpc/h most cells have no value at all",
+          "w of the more massive member is small at small separations (its share is 0.05-0.15): its relative error is large there (95th percentile 5-10 per cent at 2.1-5 Mpc/h for a sparse or rarest member), its absolute error a few km/s",
+          "the five rarest samples (lg n < -5.542): the share is trained there, but the m10 it multiplies is the released continuation beyond the trained edge, tested to lg n = -6.031 only; errors 1-6 per cent (median), up to 13 at the 95th percentile",
+          "the emulated share is not smooth in r for sparse pairs: from 10 Mpc/h it carries the noise of the LCDM fiducial boxes 1-5 and 6-100 (through the seed offset), below 10 Mpc/h the noise of the five shared boxes of the training runs (about one five-box noise, the same at every cosmology); nothing was smoothed",
+          "f(R): at fixed number density the change of the share is not monotonic in the field strength (negative for weak fields, positive near log10|f_R0| = -5.9 to -5.3, negative for strong fields, up to +-0.01); F5 lies on the turn",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations; outside them nothing was judged",
+          "below 0.95 Mpc/h and inside the minimum pair separation nothing was tested",
+          "w is NaN wherever vel_nbar_pt_m10 is (its own empty cells and the cells inside the minimum pair separation of the requested cosmology)"
+        ],
+        "units": "km/s (the share: dimensionless)",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the offset of the LCDM fiducial run, share(boxes 6-100) - share(boxes 1-5), added to every training run of both gravities in the shells starting at 10 Mpc/h or beyond; nothing below 10 Mpc/h (USER 2026-12-22, after the review: from 5 Mpc/h it made every pair with a sparse sample 1.25-2.6 times worse at 5-10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "meta_path": "artifacts/vel_nbar_pt_onesided/LCDM/z0.25/meta.json"
+    },
+    {
+      "key": "vel_nbar_pt_onesided/fRn1/z0.25",
+      "property": "vel_nbar_pt_onesided",
+      "gravity": "fRn1",
+      "redshift": 0.25,
+      "kind": "derived",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "use": "m10, its empty cells and the minimum-separation mask",
+          "pinned_sha256": "2e36fa2cad72b63f53880c926f2d7993430802ce2255594b435634480aaadfe0"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "use": "the share",
+          "pinned_sha256": "3ce2dc17397855c049683acef01bf3f38f6ee446a0b00577c8cd8d7b978170a7"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95",
+          "summary": "w (LCDM; F5 and F6 within a factor 1.5), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.6, 0.1 / 0.3, 0.1 / 0.3; sparse member with dense partner 1.0 / 5.6, 0.4 / 1.9, 0.2 / 0.8; rarest member with dense partner 4.1 / 10.4, 1.3 / 4.5, 0.9 / 3.1; two sparse samples 0.8 / 3.4, 0.7 / 3.1, 0.4 / 1.5. For the sparsest trained samples with a dense partner at 2.2-3.2 Mpc/h w of the massive member is 9-12 per cent low in all three runs (its share is small there, 0.05-0.1). Cells built by the rule (28 default samples): w 1.5 / 3.7 at 2.1-5 Mpc/h, 3.8 / 14.4 below 2.1",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538): no one-sided velocities are measured at another redshift",
+          "a cell (pair, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 25,924 of the 31,152 cells of the 33 samples (19,467 of 22,302 for the 28 default samples). The others are the innermost shells of two rare samples (up to 4.5 Mpc/h for two neighbouring sparse samples, 17.7 Mpc/h for the two rarest), every shell inside about 1-2 Mpc/h, and two single shells at 3.2 and 5.6 Mpc/h",
+          "cells built by the rule (marked 'filled'): tested on the measured pairs of the LCDM fiducial run only; as served they are within 1.5-4 per cent (median) in w from 2.1 Mpc/h and worse below; below about 1-2 Mpc/h most cells have no value at all",
+          "w of the more massive member is small at small separations (its share is 0.05-0.15): its relative error is large there (95th percentile 5-10 per cent at 2.1-5 Mpc/h for a sparse or rarest member), its absolute error a few km/s",
+          "the five rarest samples (lg n < -5.542): the share is trained there, but the m10 it multiplies is the released continuation beyond the trained edge, tested to lg n = -6.031 only; errors 1-6 per cent (median), up to 13 at the 95th percentile",
+          "the emulated share is not smooth in r for sparse pairs: from 10 Mpc/h it carries the noise of the LCDM fiducial boxes 1-5 and 6-100 (through the seed offset), below 10 Mpc/h the noise of the five shared boxes of the training runs (about one five-box noise, the same at every cosmology); nothing was smoothed",
+          "f(R): at fixed number density the change of the share is not monotonic in the field strength (negative for weak fields, positive near log10|f_R0| = -5.9 to -5.3, negative for strong fields, up to +-0.01); F5 lies on the turn",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations; outside them nothing was judged",
+          "below 0.95 Mpc/h and inside the minimum pair separation nothing was tested",
+          "w is NaN wherever vel_nbar_pt_m10 is (its own empty cells and the cells inside the minimum pair separation of the requested cosmology)"
+        ],
+        "units": "km/s (the share: dimensionless)",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the offset of the LCDM fiducial run, share(boxes 6-100) - share(boxes 1-5), added to every training run of both gravities in the shells starting at 10 Mpc/h or beyond; nothing below 10 Mpc/h (USER 2026-12-22, after the review: from 5 Mpc/h it made every pair with a sparse sample 1.25-2.6 times worse at 5-10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "meta_path": "artifacts/vel_nbar_pt_onesided/fRn1/z0.25/meta.json"
+    },
+    {
+      "key": "vel_nbar_pt_onesided_second/LCDM/z0.25",
+      "property": "vel_nbar_pt_onesided_second",
+      "gravity": "LCDM",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "external": "halocat one-sided pair velocities at z = 0.25 (halocat.onesided_velocity)",
+          "dep_kind": "train-time",
+          "halocat_commit": "b15942f"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_par_LCDM_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_second.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "d9a76f4b29eb1ce5ec23a1586a53b472885423de6023d480e6873ee07c31b644"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_perp_LCDM_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_second.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "d8c5f68aa70c19af0e6b0524e348c9041f00b21ec54ced30937f4f94d330efea"
+        },
+        {
+          "property": "tabemu_pt",
+          "gravity": "LCDM",
+          "dep_kind": "predict-time",
+          "use": "the linear-theory velocity variance (a H f)^2 sigma_u^2 of the LCDM cosmology theta[:4]",
+          "pinned_sha256": "df1cf1f18dd53e89547ae40e6108747ba670898094c779847589bf38255c091c"
+        },
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "use": "w = -m10 * share in the rule for cells without a trained value (fill=True)",
+          "pinned_sha256": "69fd921202a157a83fc8244866e9ef56e910ba2d506440a790a3b68a6eec56e7"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "use": "the share in the rule for cells without a trained value (fill=True)",
+          "pinned_sha256": "cdcf0a087df6243a014aa6fd6ec7ebc120be784af5c5948af96a5f98f36e887b"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95. Quantities here: par, perp and var = par - w^2 (w of vel_nbar_pt_onesided)",
+          "summary": "par and perp (LCDM; F5, F6 alike), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.4, 0.1 / 0.3, 0.2 / 0.2; a sparse sample with a dense one (either as member) 0.4-0.5 / 1.5-1.7, 0.2-0.3 / 0.9-1.0, 0.1-0.2 / 0.4-0.6; two sparse samples 0.7 / 3.9, 0.8 / 2.7, 0.3 / 1.4; with one of the five rarest samples 1.0-3.1 / 2.8-13.6, 0.7-1.8 / 2.0-6.9, 0.4-0.9 / 1.2-3.6. Cells built by the rule: par 4.9 / 9.2 at 2.1-5 Mpc/h (28 default samples), 22 / 44 below 2.1 Mpc/h; with a rarest sample 6.0 / 16.5 and 3.3 / 11.3 at 2.1-5 and 5-20",
+          "common_uncertainty": "both moments carry a common uncertainty of 0.35-0.5 per cent from the bulk flows of the 95 fiducial boxes behind the seed correction (up to 0.95 for two sparse samples at 2.1-5 Mpc/h), the same in every cell and at every cosmology, which no comparison here sees (reviewer A, split test); quoted errors below that size are not real",
+          "one_signed": "below 10 Mpc/h the moments of a light halo near a massive one are 0.5-1.6 per cent HIGH in all three runs (what the added variance leaves of the seed offset there)",
+          "variance": "var = par - w^2 is NOT reliable where w^2 is close to par: for a dense or sparse member with one of the five rarest partners it is 6-9 per cent off (median) and 19-25 at the 95th percentile at 2.1-5 Mpc/h in the fiducial runs, and over the training runs inside the limits up to a factor 2.5 low in single cells; w rests there on the continuation of m10. With trained partners 0.1-2.3 per cent (median)",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538)",
+          "a cell (member, partner, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 53,475 of the 64,251 cells of the 33 samples (the cells of the share, and one sample paired with itself); the others are filled by the rule (fill=True) or NaN",
+          "about zero, not central: subtract w^2 (vel_nbar_pt_onesided) from par for the variance along the pair; perp is ONE component",
+          "the variance par - w^2 is not reliable below about 5 Mpc/h with a partner among the five rarest samples (lg n < -5.542)",
+          "a common uncertainty of 0.35-0.5 per cent from the bulk flows of the 95 fiducial boxes, not seen by any comparison here",
+          "far from the partner both moments tend to the one-dimensional velocity dispersion of the haloes of the member's sample in these simulations (about 300 km/s); the two are emulated apart and can differ by up to 5 per cent at 150 Mpc/h for the rarest sample with itself (measured: equal to 0.5 per cent); nothing here corrects the simulations' own velocities",
+          "cells built by the rule (marked 'filled'): par 5-6 per cent off (median), up to 17 at the 95th percentile, from 2.1 Mpc/h; not reliable below 2.1 Mpc/h",
+          "the covariance between the two members of a pair is not served: it follows from the pairwise second moments (m20 = par[i, j] + par[j, i] - 2 <v_i,par v_j,par> with both velocities along the same rhat; vel_nbar_pt_c20, vel_nbar_pt_c02)",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations"
+        ],
+        "units": "(km/s)^2",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the five shared seeds of the training boxes carry their own bulk flows (+1.5 per cent in both moments at every separation). From the LCDM fiducial run (boxes 6-100 against boxes 1-5), for every training run of both gravities: in the shells starting at 10 Mpc/h or beyond the moment is multiplied by the fiducial ratio of the same cell; below 10 Mpc/h the fiducial difference of the same pair of samples averaged over the shells from 20 Mpc/h (a variance) is added, scaled by S / S_fiducial (USER 2026-12-22, after the review: the boundary moved from 5 to 10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "path": "artifacts/vel_nbar_pt_onesided_second/LCDM/z0.25/emulator.pkl",
+      "sha256": "d01968b5fe0d820b788fc38c7eba262eca5d9bafc0304218bf7eb29653b14924",
+      "artifact_class": "haloemu.properties.pt_backbone.onesided.OnesidedSecondEmulator",
+      "meta_path": "artifacts/vel_nbar_pt_onesided_second/LCDM/z0.25/meta.json",
+      "meta_sha256": "ea8a790666d92ad3f7c45e7b3e48723296099910f243a9d52a6d7de8490b8bd3"
+    },
+    {
+      "key": "vel_nbar_pt_onesided_second/fRn1/z0.25",
+      "property": "vel_nbar_pt_onesided_second",
+      "gravity": "fRn1",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "external": "halocat one-sided pair velocities at z = 0.25 (halocat.onesided_velocity)",
+          "dep_kind": "train-time",
+          "halocat_commit": "b15942f"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_par_fRn1_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_second.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "0a4ff9f752b9a092740a8e2b1720115f64d68dfb4a552c96b91674020c0efe15"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_perp_fRn1_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_second.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "9cb11e5866e664d07e0f924e097c475086bb628e91eb103dca240a695ae6b055"
+        },
+        {
+          "property": "tabemu_pt",
+          "gravity": "LCDM",
+          "dep_kind": "predict-time",
+          "use": "the linear-theory velocity variance (a H f)^2 sigma_u^2 of the LCDM cosmology theta[:4]",
+          "pinned_sha256": "df1cf1f18dd53e89547ae40e6108747ba670898094c779847589bf38255c091c"
+        },
+        {
+          "property": "vel_nbar_pt_m10",
+          "dep_kind": "predict-time",
+          "use": "w = -m10 * share in the rule for cells without a trained value (fill=True)",
+          "pinned_sha256": "2e36fa2cad72b63f53880c926f2d7993430802ce2255594b435634480aaadfe0"
+        },
+        {
+          "property": "vel_nbar_pt_onesided_share",
+          "dep_kind": "predict-time",
+          "use": "the share in the rule for cells without a trained value (fill=True)",
+          "pinned_sha256": "3ce2dc17397855c049683acef01bf3f38f6ee446a0b00577c8cd8d7b978170a7"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95. Quantities here: par, perp and var = par - w^2 (w of vel_nbar_pt_onesided)",
+          "summary": "par and perp (LCDM; F5, F6 alike), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.4, 0.1 / 0.3, 0.2 / 0.2; a sparse sample with a dense one (either as member) 0.4-0.5 / 1.5-1.7, 0.2-0.3 / 0.9-1.0, 0.1-0.2 / 0.4-0.6; two sparse samples 0.7 / 3.9, 0.8 / 2.7, 0.3 / 1.4; with one of the five rarest samples 1.0-3.1 / 2.8-13.6, 0.7-1.8 / 2.0-6.9, 0.4-0.9 / 1.2-3.6. Cells built by the rule: par 4.9 / 9.2 at 2.1-5 Mpc/h (28 default samples), 22 / 44 below 2.1 Mpc/h; with a rarest sample 6.0 / 16.5 and 3.3 / 11.3 at 2.1-5 and 5-20",
+          "common_uncertainty": "both moments carry a common uncertainty of 0.35-0.5 per cent from the bulk flows of the 95 fiducial boxes behind the seed correction (up to 0.95 for two sparse samples at 2.1-5 Mpc/h), the same in every cell and at every cosmology, which no comparison here sees (reviewer A, split test); quoted errors below that size are not real",
+          "one_signed": "below 10 Mpc/h the moments of a light halo near a massive one are 0.5-1.6 per cent HIGH in all three runs (what the added variance leaves of the seed offset there)",
+          "variance": "var = par - w^2 is NOT reliable where w^2 is close to par: for a dense or sparse member with one of the five rarest partners it is 6-9 per cent off (median) and 19-25 at the 95th percentile at 2.1-5 Mpc/h in the fiducial runs, and over the training runs inside the limits up to a factor 2.5 low in single cells; w rests there on the continuation of m10. With trained partners 0.1-2.3 per cent (median)",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538)",
+          "a cell (member, partner, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 53,475 of the 64,251 cells of the 33 samples (the cells of the share, and one sample paired with itself); the others are filled by the rule (fill=True) or NaN",
+          "about zero, not central: subtract w^2 (vel_nbar_pt_onesided) from par for the variance along the pair; perp is ONE component",
+          "the variance par - w^2 is not reliable below about 5 Mpc/h with a partner among the five rarest samples (lg n < -5.542)",
+          "a common uncertainty of 0.35-0.5 per cent from the bulk flows of the 95 fiducial boxes, not seen by any comparison here",
+          "far from the partner both moments tend to the one-dimensional velocity dispersion of the haloes of the member's sample in these simulations (about 300 km/s); the two are emulated apart and can differ by up to 5 per cent at 150 Mpc/h for the rarest sample with itself (measured: equal to 0.5 per cent); nothing here corrects the simulations' own velocities",
+          "cells built by the rule (marked 'filled'): par 5-6 per cent off (median), up to 17 at the 95th percentile, from 2.1 Mpc/h; not reliable below 2.1 Mpc/h",
+          "the covariance between the two members of a pair is not served: it follows from the pairwise second moments (m20 = par[i, j] + par[j, i] - 2 <v_i,par v_j,par> with both velocities along the same rhat; vel_nbar_pt_c20, vel_nbar_pt_c02)",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations"
+        ],
+        "units": "(km/s)^2",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the five shared seeds of the training boxes carry their own bulk flows (+1.5 per cent in both moments at every separation). From the LCDM fiducial run (boxes 6-100 against boxes 1-5), for every training run of both gravities: in the shells starting at 10 Mpc/h or beyond the moment is multiplied by the fiducial ratio of the same cell; below 10 Mpc/h the fiducial difference of the same pair of samples averaged over the shells from 20 Mpc/h (a variance) is added, scaled by S / S_fiducial (USER 2026-12-22, after the review: the boundary moved from 5 to 10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "path": "artifacts/vel_nbar_pt_onesided_second/fRn1/z0.25/emulator.pkl",
+      "sha256": "b839b38e3ef899ec8c0fe60468828f3bad62f5b146da985121bcf86b92877ab9",
+      "artifact_class": "haloemu.properties.pt_backbone.onesided.OnesidedSecondEmulator",
+      "meta_path": "artifacts/vel_nbar_pt_onesided_second/fRn1/z0.25/meta.json",
+      "meta_sha256": "619df7107165dea92ad9506a194414c3dcba758e4ac77f4ab3f13eb63313cf1b"
+    },
+    {
+      "key": "vel_nbar_pt_onesided_share/LCDM/z0.25",
+      "property": "vel_nbar_pt_onesided_share",
+      "gravity": "LCDM",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "external": "halocat one-sided pair velocities at z = 0.25 (halocat.onesided_velocity; training set degrace_pilot/packed/onesided_velocity_z0.25.hdf5, fiducial runs hm-hod-kSZ/data/onesided_velocity_grid59_v1)",
+          "dep_kind": "train-time",
+          "halocat_commit": "b15942f"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_share_LCDM_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_share.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "7884299fbf052f5bb71bdbcd026ed4a27347c68dd0f36b13fc1a4ef21822e54e"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95",
+          "summary": "w (LCDM; F5 and F6 within a factor 1.5), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.6, 0.1 / 0.3, 0.1 / 0.3; sparse member with dense partner 1.0 / 5.6, 0.4 / 1.9, 0.2 / 0.8; rarest member with dense partner 4.1 / 10.4, 1.3 / 4.5, 0.9 / 3.1; two sparse samples 0.8 / 3.4, 0.7 / 3.1, 0.4 / 1.5. For the sparsest trained samples with a dense partner at 2.2-3.2 Mpc/h w of the massive member is 9-12 per cent low in all three runs (its share is small there, 0.05-0.1). Cells built by the rule (28 default samples): w 1.5 / 3.7 at 2.1-5 Mpc/h, 3.8 / 14.4 below 2.1",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538): no one-sided velocities are measured at another redshift",
+          "a cell (pair, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 25,924 of the 31,152 cells of the 33 samples (19,467 of 22,302 for the 28 default samples). The others are the innermost shells of two rare samples (up to 4.5 Mpc/h for two neighbouring sparse samples, 17.7 Mpc/h for the two rarest), every shell inside about 1-2 Mpc/h, and two single shells at 3.2 and 5.6 Mpc/h",
+          "cells built by the rule (marked 'filled'): tested on the measured pairs of the LCDM fiducial run only; as served they are within 1.5-4 per cent (median) in w from 2.1 Mpc/h and worse below; below about 1-2 Mpc/h most cells have no value at all",
+          "w of the more massive member is small at small separations (its share is 0.05-0.15): its relative error is large there (95th percentile 5-10 per cent at 2.1-5 Mpc/h for a sparse or rarest member), its absolute error a few km/s",
+          "the five rarest samples (lg n < -5.542): the share is trained there, but the m10 it multiplies is the released continuation beyond the trained edge, tested to lg n = -6.031 only; errors 1-6 per cent (median), up to 13 at the 95th percentile",
+          "the emulated share is not smooth in r for sparse pairs: from 10 Mpc/h it carries the noise of the LCDM fiducial boxes 1-5 and 6-100 (through the seed offset), below 10 Mpc/h the noise of the five shared boxes of the training runs (about one five-box noise, the same at every cosmology); nothing was smoothed",
+          "f(R): at fixed number density the change of the share is not monotonic in the field strength (negative for weak fields, positive near log10|f_R0| = -5.9 to -5.3, negative for strong fields, up to +-0.01); F5 lies on the turn",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations; outside them nothing was judged",
+          "below 0.95 Mpc/h and inside the minimum pair separation nothing was tested",
+          "w is NaN wherever vel_nbar_pt_m10 is (its own empty cells and the cells inside the minimum pair separation of the requested cosmology)"
+        ],
+        "units": "km/s (the share: dimensionless)",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the offset of the LCDM fiducial run, share(boxes 6-100) - share(boxes 1-5), added to every training run of both gravities in the shells starting at 10 Mpc/h or beyond; nothing below 10 Mpc/h (USER 2026-12-22, after the review: from 5 Mpc/h it made every pair with a sparse sample 1.25-2.6 times worse at 5-10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "path": "artifacts/vel_nbar_pt_onesided_share/LCDM/z0.25/emulator.pkl",
+      "sha256": "cdcf0a087df6243a014aa6fd6ec7ebc120be784af5c5948af96a5f98f36e887b",
+      "artifact_class": "haloemu.properties.pt_backbone.onesided.OnesidedShareEmulator",
+      "meta_path": "artifacts/vel_nbar_pt_onesided_share/LCDM/z0.25/meta.json",
+      "meta_sha256": "9a4c8c56e034327d867f09629330ac0b9005aa6e3583347df34bc4fd399eafe0"
+    },
+    {
+      "key": "vel_nbar_pt_onesided_share/fRn1/z0.25",
+      "property": "vel_nbar_pt_onesided_share",
+      "gravity": "fRn1",
+      "redshift": 0.25,
+      "kind": "trained",
+      "code_version": "0.5.0",
+      "depends": [
+        {
+          "external": "halocat one-sided pair velocities at z = 0.25 (halocat.onesided_velocity; training set degrace_pilot/packed/onesided_velocity_z0.25.hdf5, fiducial runs hm-hod-kSZ/data/onesided_velocity_grid59_v1)",
+          "dep_kind": "train-time",
+          "halocat_commit": "b15942f"
+        },
+        {
+          "external": "analysis/onesided_velocity_emulator_20261222_v1/data/onesided_share_fRn1_v2.npz (trained by analysis/onesided_velocity_emulator_20261222_v1/onesided_share.py fit)",
+          "dep_kind": "train-time",
+          "sha256": "553c81298e4e4c1b0f4223f785380cad39aa518b7e4b683e0f8fcfcde66297a2"
+        }
+      ],
+      "accuracy": {
+        "statements": {
+          "how_to_read": "tables[run][quantity][class][range in Mpc/h] = {median, p95, noise, signed, cells}: the median and the 95th percentile of |emulated / measured - 1| in per cent over the cells of the class, the median noise of the measurement, the median signed offset; measured = the LCDM, F5 and F6 fiducial runs, boxes 6-100, as served (with the rule for cells without a trained value). Classes by the member's and the partner's sample: dense = lg n >= -4.1, sparse = -5.54 to -4.2, rarest = the five samples below -5.54; 'cells built by the rule' are counted apart too. Single cells are worse than the median: read p95",
+          "summary": "w (LCDM; F5 and F6 within a factor 1.5), median / 95th percentile in per cent at 2.1-5, 5-20, 20-60 Mpc/h: dense member with dense partner 0.1 / 0.6, 0.1 / 0.3, 0.1 / 0.3; sparse member with dense partner 1.0 / 5.6, 0.4 / 1.9, 0.2 / 0.8; rarest member with dense partner 4.1 / 10.4, 1.3 / 4.5, 0.9 / 3.1; two sparse samples 0.8 / 3.4, 0.7 / 3.1, 0.4 / 1.5. For the sparsest trained samples with a dense partner at 2.2-3.2 Mpc/h w of the massive member is 9-12 per cent low in all three runs (its share is small there, 0.05-0.1). Cells built by the rule (28 default samples): w 1.5 / 3.7 at 2.1-5 Mpc/h, 3.8 / 14.4 below 2.1",
+          "not_independent": "the LCDM fiducial boxes 6-100 make the seed correction, and boxes 6-100 of F5 and F6 are the same realisations as the LCDM ones: the noise of that correction cancels in all three comparisons. F5 and F6 test the f(R) part and the emulation, not the seed correction. For the share the hidden part is small (errors grow by 7-30 per cent against other boxes in a split test of the review)",
+          "left_out_cosmologies": "each training model number inside the limits set from observations left out in turn and the emulator refitted (8 LCDM runs: models 2, 4, 20, 36, 39, 50, 53, 70; 6 f(R) runs: 2, 4, 20, 36, 39, 53): a test of the interpolation in cosmology only, because the left-out run shares its seeds with the runs that stay. Numbers: tables['left_out']. Few runs: uncertain",
+          "judged_inside": "Omega_m 0.22-0.37, h 0.65-0.75, n_s 0.95-0.985, S_8 0.70-0.90, log10|f_R0| < -4.8 (USER 2026-12-17)",
+          "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)",
+          "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md"
+        },
+        "limits": [
+          "z = 0.25 only (true redshift 0.2538): no one-sided velocities are measured at another redshift",
+          "a cell (pair, shell) is emulated where every training run of both gravities that has the two samples holds >= 100 pairs in its five boxes: 25,924 of the 31,152 cells of the 33 samples (19,467 of 22,302 for the 28 default samples). The others are the innermost shells of two rare samples (up to 4.5 Mpc/h for two neighbouring sparse samples, 17.7 Mpc/h for the two rarest), every shell inside about 1-2 Mpc/h, and two single shells at 3.2 and 5.6 Mpc/h",
+          "cells built by the rule (marked 'filled'): tested on the measured pairs of the LCDM fiducial run only; as served they are within 1.5-4 per cent (median) in w from 2.1 Mpc/h and worse below; below about 1-2 Mpc/h most cells have no value at all",
+          "w of the more massive member is small at small separations (its share is 0.05-0.15): its relative error is large there (95th percentile 5-10 per cent at 2.1-5 Mpc/h for a sparse or rarest member), its absolute error a few km/s",
+          "the five rarest samples (lg n < -5.542): the share is trained there, but the m10 it multiplies is the released continuation beyond the trained edge, tested to lg n = -6.031 only; errors 1-6 per cent (median), up to 13 at the 95th percentile",
+          "the emulated share is not smooth in r for sparse pairs: from 10 Mpc/h it carries the noise of the LCDM fiducial boxes 1-5 and 6-100 (through the seed offset), below 10 Mpc/h the noise of the five shared boxes of the training runs (about one five-box noise, the same at every cosmology); nothing was smoothed",
+          "f(R): at fixed number density the change of the share is not monotonic in the field strength (negative for weak fields, positive near log10|f_R0| = -5.9 to -5.3, negative for strong fields, up to +-0.01); F5 lies on the turn",
+          "accuracy across cosmologies rests on 8 (LCDM) and 6 (f(R)) left-out runs inside the limits set from observations; outside them nothing was judged",
+          "below 0.95 Mpc/h and inside the minimum pair separation nothing was tested",
+          "w is NaN wherever vel_nbar_pt_m10 is (its own empty cells and the cells inside the minimum pair separation of the requested cosmology)"
+        ],
+        "units": "km/s (the share: dimensionless)",
+        "served_variance_scope": "none: return_var raises",
+        "record": "analysis/onesided_velocity_emulator_20261222_v1/README.md",
+        "seed_treatment": "data side: the offset of the LCDM fiducial run, share(boxes 6-100) - share(boxes 1-5), added to every training run of both gravities in the shells starting at 10 Mpc/h or beyond; nothing below 10 Mpc/h (USER 2026-12-22, after the review: from 5 Mpc/h it made every pair with a sparse sample 1.25-2.6 times worse at 5-10 Mpc/h). No correction at prediction time; seed_debias is inert. Compare with fiducial boxes 6-100, never 1-5",
+        "review": "three independent reviewers on 2026-12-22 (analysis/onesided_velocity_review_20261222_v1): sound after fixes; the fixes are in this version (seed corrections from 10 Mpc/h, the rule for cells without a trained value, the percentiles)"
+      },
+      "path": "artifacts/vel_nbar_pt_onesided_share/fRn1/z0.25/emulator.pkl",
+      "sha256": "3ce2dc17397855c049683acef01bf3f38f6ee446a0b00577c8cd8d7b978170a7",
+      "artifact_class": "haloemu.properties.pt_backbone.onesided.OnesidedShareEmulator",
+      "meta_path": "artifacts/vel_nbar_pt_onesided_share/fRn1/z0.25/meta.json",
+      "meta_sha256": "14a22c0ff9be2002ec4dec6237256e6fa551b1dc882842ef658cda571368a4cd"
     },
     {
       "key": "xi_hh_massbin/LCDM/z0.25",
